@@ -529,7 +529,7 @@ const stats=()=>{
   const bars=(t,L,go,val=x=>f(x.n),size=x=>x.n)=>{if(!L.length)return'';const m=Math.max(...L.map(size));return `<h2 class="sec">${t}</h2><div class="bars">${L.map(x=>`<button data-go="${go}" data-v="${esc(x.v)}"><span class="l">${esc(x.v)}</span><span class="t"><i style="width:${m?Math.max(1.5,size(x)/m*100):0}%"></i></span><span class="n">${val(x)}</span></button>`).join('')}</div>`};
   const one=g=>count(r=>g(r).filter(Boolean).map(v=>[keyOf(v),v]));
   const paid=R.map(r=>[r,priceOf(r)]).filter(x=>x[1]),all={},cnt={};for(const [,p] of paid){all[p.c]=(all[p.c]||0)+p.n;cnt[p.c]=(cnt[p.c]||0)+1}
-  const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],dear=[...recs].filter(([,r])=>priceOf(r)?.c===main).sort((a,b)=>priceOf(b[1]).n-priceOf(a[1]).n)[0];
+  const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],dear=[...recs].filter(([,r])=>main&&priceOf(r)?.c===main).sort((a,b)=>priceOf(b[1]).n-priceOf(a[1]).n)[0];
   const y=now.slice(0,4),years=one(r=>[acq(r).slice(0,4)]).sort((a,b)=>b.v.localeCompare(a.v)),noShop=R.filter(r=>!r.shop).length;
   const bpm=tr.filter(t=>t.b).length,never=R.filter(r=>!r.last).length,most=[...recs].filter(([,r])=>r.plays).sort((a,b)=>b[1].plays-a[1].plays)[0];
   const names=/^(various|divers|unknown artist)\b/i;
