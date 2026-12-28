@@ -337,7 +337,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use;
+const web=!self.claude?.use,VER='28 déc. 2026, 5';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -504,6 +504,12 @@ const notes=()=>{
   else if(state==='off')h=`<div class="note"><span>L'enregistrement n'est pas disponible ici. Ouvre cette page en étant connecté à ton compte.</span></div>`;
   else if(state==='slow')h=`<div class="note"><span>Connexion lente : la collection affichée peut être incomplète.</span></div>`;
   const n=tab==='tracks'&&!demo?lacking().length:0;
+  if(web&&!demo&&recs.size&&!job){
+    if(!tok()){if(!pref.get('nocov',false))h+='<div class="note"><span>Pour voir les vraies pochettes, relie ton compte Discogs dans cette app.</span><button id="covlink">Relier</button><button id="covno" aria-label="Masquer ce message">✕</button></div>'}
+    else if(cs.err)h+=`<div class="note"><span>Pochettes : ${esc(why({code:cs.err}))}</span><button id="covgo">Réessayer</button></div>`;
+    else if(cs.stuck)h+='<div class="note"><span>Discogs donne les adresses des pochettes, mais les images ne se chargent pas.</span><button id="covgo">Réessayer</button></div>';
+    else if(cs.until>Date.now())h+='<div class="note"><span>Discogs limite l\'envoi des pochettes. La suite arrive dans une minute environ.</span></div>';
+  }
   if(job)h+=`<div class="note"><span>${job.done} sur ${job.all} disques récupérés</span><button id="stop">Arrêter</button></div>`;
   else if(n&&recs.size)h+=`<div class="note"><span>${plural(n,'disque')} sans morceaux</span><button id="fetch">Récupérer</button></div>`;
   $('notes').innerHTML=h;
@@ -903,7 +909,7 @@ const restore=t=>{
 };
 const how=()=>{$('dMore').innerHTML=`<div class="hd"><button data-close>Fermer</button><h2>${recs.size&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</h2><span></span></div><ol><li>Sur le site discogs.com (pas dans l'app), ouvre ta collection, puis l'option d'export dans ses réglages.</li><li>Choisis « Collection » et demande l'export. Discogs te prévient quand le fichier est prêt.</li><li>Télécharge le fichier et choisis-le ici, en .zip ou en .csv.</li></ol><p class="dim">Tes dossiers Discogs deviennent des rangements. Le fichier ne contient pas les morceaux : ils se récupèrent ensuite dans l'onglet Morceaux. Tu peux refaire l'export quand tu veux : les nouveaux disques s'ajoutent, et tes BPM, styles et crates restent en place.</p><button class="big pri" data-m="csv" style="margin:16px 0 8px">Choisir le fichier</button>`;if(!$('dMore').open)$('dMore').showModal()};
 const menu=()=>{const have=recs.size>0;$('dMore').innerHTML=`<div class="hd"><span></span><h2>Options</h2><button data-close>OK</button></div><div class="tb menu" style="margin:0 0 8px;background:#242428">${have&&tab!=='crates'&&!G()?`<button data-m="pick">Choisir plusieurs ${tab==='tracks'?'morceaux':'disques'}</button>`:''}${web?`<button data-m="acct">${tok()?'Compte Discogs : '+esc(pref.get('user','')):'Relier mon compte Discogs'}</button>${tok()?'<button data-m="sync">Mettre à jour depuis Discogs</button>':''}`:''}<button data-m="how">${web?'Importer un export Discogs':have&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</button>${have&&!demo?'<button data-m="bak">Sauvegarder tout</button>':''}<button data-m="rest">Restaurer une sauvegarde</button>${have&&!demo?'<button data-m="buys">Importer mes achats</button>':''}${have&&!demo?'<button data-m="out">Exporter en CSV</button>':''}</div><p class="dim" style="font-size:15px;padding:0 4px 8px">${self.claude?.use?'Ta collection est enregistrée dans ton compte Claude, visible par toi seul.':'Ta collection est enregistrée sur ce téléphone seulement : fais une sauvegarde de temps en temps.'} « Sauvegarder tout » garde les disques, les BPM et les crates, sans les photos.${web?"<br><br>This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.":''}</p>`;$('dMore').showModal()};
-$('dMore').onclick=e=>{const l=e.target.closest('.buy');if(l&&deal){const x=deal[l.dataset.i];x.on=!x.on;l.setAttribute('aria-pressed',x.on);return dealN()}const m=e.target.closest('[data-m]')?.dataset.m;if(m==='pick'){$('dMore').close();only=null;pick=new Set;render()}if(m==='gone'){$('dMore').close();tab='have';grp=null;pick=new Set(after.gone);only=new Set(after.gone);render()}if(m==='undo'){$('dMore').close();after.undo();toast('Mise à jour annulée')}if(m==='how')how();if(m==='bulk'){$('dMore').close();bulk()}if(m==='csv'&&!blocked())$('csv').click();if(m==='out')$('dMore').close(),exportCsv();if(m==='bak')$('dMore').close(),backup();if(m==='deal'&&!blocked())return dealGo();if((m==='rest'||m==='buys')&&!blocked())$('csv').click();if(m==='acct')acct();if(m==='tok')link1();if(m==='untok'){pref.set('token','');pref.set('user','');pref.set('covers',null);$('dMore').close();changed();toast('Compte Discogs retiré de ce téléphone')}if(m==='sync'&&!blocked()){$('dMore').close();syncAll()}};
+$('dMore').onclick=e=>{const l=e.target.closest('.buy');if(l&&deal){const x=deal[l.dataset.i];x.on=!x.on;l.setAttribute('aria-pressed',x.on);return dealN()}const m=e.target.closest('[data-m]')?.dataset.m;if(m==='pick'){$('dMore').close();only=null;pick=new Set;render()}if(m==='gone'){$('dMore').close();tab='have';grp=null;pick=new Set(after.gone);only=new Set(after.gone);render()}if(m==='undo'){$('dMore').close();after.undo();toast('Mise à jour annulée')}if(m==='how')how();if(m==='bulk'){$('dMore').close();bulk()}if(m==='csv'&&!blocked())$('csv').click();if(m==='out')$('dMore').close(),exportCsv();if(m==='bak')$('dMore').close(),backup();if(m==='deal'&&!blocked())return dealGo();if((m==='rest'||m==='buys')&&!blocked())$('csv').click();if(m==='acct')acct();if(m==='tok')link1();if(m==='covs'){$('dMore').close();retryCovers();toast('Lecture des pochettes…')}if(m==='untok'){pref.set('token','');pref.set('user','');pref.set('covers',null);$('dMore').close();changed();toast('Compte Discogs retiré de ce téléphone')}if(m==='sync'&&!blocked()){$('dMore').close();syncAll()}};
 
 /* ---------- Crates : listes ordonnées, façon playlists ----------
    élément : r disque, k morceau (vide : disque entier), n libellé gardé si le disque quitte la collection */
@@ -980,24 +986,43 @@ const dg=async(path,t=tok())=>{
 };
 /* Pochettes : adresses fournies par l'API, gardées 6 h au plus (conditions de Discogs) ; aucune image n'est copiée */
 const FRESH=6*36e5,isImg=u=>typeof u==='string'&&/^https:\/\/[\w.-]+\.discogs\.com\//.test(u)&&!/spacer\.gif/.test(u);
-let covBusy=false,covBad=0,lane=Promise.resolve();const shownImg=new Set,asked={};
+let covBusy=false,lane=Promise.resolve();const shownImg=new Set,asked={};
 const covers=()=>{const c=pref.get('covers',null);return c&&c.at&&Date.now()-c.at<FRESH?c:null};
 let covNow=null;
 const addCov=(rid,t,c)=>{if(covNow&&(isImg(c)||isImg(t)))covNow.m[rid]=[isImg(t)?t:c,isImg(c)?c:t]};
 const pull=async()=>{
   const u=encodeURIComponent(pref.get('user','')),out=[];
   for(let p=1,n=1;p<=n;p++){const d=await dg(`/users/${u}/collection/folders/0/releases?per_page=100&page=${p}`);out.push(...(d.releases||[]));n=Math.min(200,d.pagination?.pages||1)}
-  covNow={at:Date.now(),m:{}};covBad=0;for(const x of out)addCov(x.id,x.basic_information?.thumb,x.basic_information?.cover_image);
+  covNow={at:Date.now(),m:{}};for(const x of out)addCov(x.id,x.basic_information?.thumb,x.basic_information?.cover_image);cs.got=Object.keys(covNow.m).length;
   pref.set('covers',covNow);return out;
 };
+/* état visible des pochettes : got adresses reçues, ok affichées, bad refusées, err code d'erreur de l'API */
+const cs={got:0,ok:0,bad:0,row:0,err:'',until:0,tries:0,stuck:false,again:false,slow:false};
 const freshCovers=async()=>{
   if(!web||!tok()||covBusy)return;if(covNow&&Date.now()-covNow.at<FRESH)return;
   covNow=covers();if(covNow)return changed();
-  covBusy=true;try{await pull()}catch(e){if(e?.code==='bad_token')toast(why(e))}covBusy=false;changed();
+  covBusy=true;cs.err='';notes();
+  try{await pull()}catch(e){cs.err=e?.code||'http';if(!covNow?.m||!Object.keys(covNow.m).length)covNow=null}
+  covBusy=false;changed();
 };
+/* images : seulement celles qu'on voit, par petits groupes. Discogs bloque un moment quand on en demande trop d'un coup */
+const imgQ=[];let live=0,credit=40,creditAt=0,pumpT=0;
+const onSee=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){onSee.unobserve(x.target);imgQ.push(x.target)}pump()},{rootMargin:'250px'});
+const pump=()=>{
+  clearTimeout(pumpT);const now=Date.now();if(cs.stuck)return;if(cs.until>now){pumpT=setTimeout(pump,cs.until-now+50);return}
+  if(cs.until){cs.until=0;notes()}
+  credit=Math.min(40,credit+(now-creditAt)/1000*(cs.slow?.5:1));creditAt=now;
+  while(imgQ.length&&live<6&&credit>=1){const i=imgQ.pop();if(!i.isConnected)continue;credit--;live++;i._go()}
+  if(imgQ.length&&live<6)pumpT=setTimeout(pump,1000);
+};
+const refused=()=>{
+  cs.bad++;if(++cs.row<4||cs.until||cs.stuck)return;cs.row=0;cs.slow=true;cs.tries++;
+  if(cs.tries>2&&!cs.ok)cs.stuck=true;else cs.until=Date.now()+65e3;
+  notes();
+};
+const retryCovers=()=>{Object.assign(cs,{bad:0,row:0,err:'',until:0,tries:0,stuck:false});for(const k in asked)delete asked[k];covNow=null;pref.set('covers',null);freshCovers()};
 const hydrateWeb=el=>el.querySelectorAll('img[data-d]').forEach(async i=>{
-  const rid=i.dataset.d;i.removeAttribute('data-d');if(!tok())return i.remove();
-  if(!covNow)return i.remove();
+  const rid=i.dataset.d;i.removeAttribute('data-d');if(!tok()||!covNow)return i.remove();
   if(!covNow.m[rid]){
     if(asked[rid])return i.remove();asked[rid]=1;
     // une à la fois, pour ne pas faire attendre les gestes de l'utilisateur
@@ -1005,11 +1030,13 @@ const hydrateWeb=el=>el.querySelectorAll('img[data-d]').forEach(async i=>{
     try{const d=await dg('/releases/'+rid),g=(d.images||[]).find(x=>x.type==='primary')||d.images?.[0];addCov(rid,g?.uri150,g?.uri);pref.set('covers',covNow)}catch{}free();
     if(!covNow?.m[rid])return i.remove();
   }
-  const u=covNow.m[rid][i.clientWidth&&i.clientWidth<80?0:1];
-  if(shownImg.has(u))i.classList.add('on');
-  i.onload=()=>{shownImg.add(u);i.classList.add('on')};
-  i.onerror=()=>{i.remove();if(++covBad===5&&covNow){covNow=null;pref.set('covers',null);freshCovers()}};
-  i.referrerPolicy='no-referrer';i.src=u;
+  const u=covNow.m[rid][i.clientWidth&&i.clientWidth<80?0:1];let n=0;
+  if(shownImg.has(u)){i.referrerPolicy='no-referrer';i.src=u;i.classList.add('on');return}
+  i._go=()=>{let over=false;const end=()=>{if(!over){over=true;live--;setTimeout(pump)}};
+    i.onload=()=>{end();if(!shownImg.has(u)){shownImg.add(u);cs.ok++}cs.row=0;if(cs.tries){cs.tries=0;notes()}i.classList.add('on')};
+    i.onerror=()=>{end();i.removeAttribute('src');refused();if(++n<4&&i.isConnected)imgQ.push(i);else i.remove()};
+    setTimeout(end,20000);i.referrerPolicy=n%2?'strict-origin-when-cross-origin':'no-referrer';i.src=u};
+  onSee.observe(i);
 });
 /* la collection Discogs lue en direct : même mise à jour que par fichier */
 const syncAll=async()=>{
@@ -1024,14 +1051,14 @@ const syncAll=async()=>{
 };
 const acct=()=>{
   const on=tok();fill($('dMore'),`<div class="hd"><button data-close>Fermer</button><h2>Compte Discogs</h2><span></span></div>
-  ${on?`<p>Relié à ${esc(pref.get('user',''))}. Les pochettes se chargent depuis Discogs à l'ouverture.</p><button class="big del" data-m="untok" style="margin:16px 0 8px">Retirer le compte de ce téléphone</button>`
+  ${on?`<p>Relié à ${esc(pref.get('user',''))}. Les pochettes se chargent depuis Discogs quand elles apparaissent à l'écran.</p><div class="tb" style="background:#242428"><div><span>Adresses reçues</span><span>${covBusy?'lecture en cours':covNow?Object.keys(covNow.m).length:'aucune'}</span></div><div><span>Pochettes affichées</span><span>${cs.ok}</span></div><div><span>Chargements refusés</span><span>${cs.bad}</span></div>${cs.err?`<div><span>Erreur</span><span>${esc(why({code:cs.err}))}</span></div>`:''}<div><span>Version de l'app</span><span>${VER}</span></div></div><button class="big" data-m="covs">Recharger les pochettes</button><button class="big del" data-m="untok" style="margin:16px 0 8px">Retirer le compte de ce téléphone</button>`
   :`<ol><li>Ouvre <a class="hit" href="https://www.discogs.com/settings/developers" target="_blank" rel="noopener">les réglages développeur de Discogs</a> et connecte-toi.</li><li>Touche « Generate new token » et copie le code.</li><li>Colle-le ici.</li></ol><p class="dim">Le jeton reste sur ce téléphone et n'est envoyé qu'à Discogs. Il donne accès à ton compte : ne le partage pas.</p>
   <form id="tForm"><input id="tTok" class="one" type="password" placeholder="Jeton Discogs" aria-label="Jeton Discogs" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%;margin-top:14px"><p id="tMsg" class="dim" role="status" style="min-height:24px;margin:8px 2px"></p><button class="big pri" style="margin:0 0 8px">Relier</button></form>`}`);
   if(!on)$('tForm').onsubmit=e=>{e.preventDefault();link1()};if(!$('dMore').open)$('dMore').showModal();
 };
 const link1=async()=>{
   const t=$('tTok').value.trim(),say=x=>{if($('tMsg'))$('tMsg').textContent=x};if(!/^[A-Za-z0-9]{20,80}$/.test(t))return say('Ce jeton ne semble pas complet.');say('Vérification…');
-  try{const d=await dg('/oauth/identity',t);if(!d.username)throw{code:'bad_token'};pref.set('token',t);pref.set('user',d.username);if(pref.get('token','')!==t)throw{code:'store'};$('dMore').close();toast('Compte relié. Les pochettes arrivent.');covNow=null;freshCovers()}
+  try{const d=await dg('/oauth/identity',t);if(!d.username)throw{code:'bad_token'};pref.set('token',t);pref.set('user',d.username);if(pref.get('token','')!==t)throw{code:'store'};$('dMore').close();toast('Compte relié. Les pochettes arrivent.');retryCovers()}
   catch(e){say(why(e))}
 };
 const call=async(capability,options)=>{
@@ -1452,7 +1479,7 @@ $('pPlace').onclick=()=>{if(!blocked())pickPlace([...pick])};
 $('pList').onclick=()=>{if(blocked())return;const it=[...pick].map(k=>{if(tab!=='tracks')return itemOf(k);const c=k.lastIndexOf(':'),id=k.slice(0,c);return itemOf(id,recs.get(id).tracks[+k.slice(c+1)])});if(goal&&lists.has(goal)){const g=goal;endPick();addTo(g,it);go('crates');openCrate(g)}else pickList(it,endPick)};
 $('pTag').onclick=()=>{if(!blocked())pickTags([...pick])};
 $('pDel').onclick=()=>{if(blocked())return;const ids=[...pick];pick=null;only=null;remove(ids)};
-$('notes').onclick=e=>{if(e.target.id==='undemo'){demo=false;recs.clear();lists.clear();boot(true)}if(e.target.id==='retry')be.retry();if(e.target.id==='fetch')askBulk();if(e.target.id==='stop')job=null,notes()};
+$('notes').onclick=e=>{if(e.target.id==='undemo'){demo=false;recs.clear();lists.clear();boot(true)}if(e.target.id==='retry')be.retry();if(e.target.id==='covgo')retryCovers();if(e.target.id==='covlink')acct();if(e.target.id==='covno'){pref.set('nocov',true);notes()}if(e.target.id==='fetch')askBulk();if(e.target.id==='stop')job=null,notes()};
 $('body').onclick=e=>{
   const i=e.target.closest('[data-id]'),d=e.target.closest('[data-do]')?.dataset.do;
   const l=e.target.closest('[data-list]');if(l)return openCrate(l.dataset.list);
