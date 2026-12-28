@@ -2,14 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Mes vinyles</title>
+<title>iDigger</title>
 <meta name="claude:search" content="Bibliothèque de vinyles au format iPhone, sur fond noir avec des pochettes colorées. On y importe sa collection Discogs en CSV, on cherche par disque ou par morceau, on filtre par style, BPM, format, décennie ou rangement, et on mesure le BPM de chaque piste au tap ou au micro. On y prépare aussi ses sets et ses émissions dans des listes ordonnées appelées crates. Autres noms : gestionnaire de collection de disques, catalogue de vinyles, record collection manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mes vinyles">
+<meta name="apple-mobile-web-app-title" content="iDigger">
 <link rel="apple-touch-icon" href="icon-180.png"><!--pwa-->
 <meta name="robots" content="noindex"><!--pwa-->
 <link rel="manifest" href="manifest.webmanifest"><!--pwa-->
@@ -686,15 +686,15 @@ $('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 const exportCsv=async()=>{
   const c=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const t='\uFEFF'+[HEAD,...[...recs].map(([id,r])=>[r.cat,r.artist,r.title,r.label,r.format,r.rating||'',r.year||'',r.rid,r.place||'Uncategorized',r.added,r.media,r.sleeve,r.notes,r.tags.join(', '),r.price,r.plays||'',r.last,r.country,r.styles.join(', '),r.tracks.length?JSON.stringify(r.tracks):'',id])].map(l=>l.map(c).join(',')).join('\r\n');
-  try{await be.save('mes-vinyles-'+today()+'.csv',t)}catch{toast("L'export n'a pas été enregistré.")}
+  try{await be.save('idigger-'+today()+'.csv',t)}catch{toast("L'export n'a pas été enregistré.")}
 };
 /* sauvegarde complète : disques, morceaux, BPM, crates ; sans les photos ni le jeton Discogs */
 const backup=async()=>{
   const recs2={},lists2={};for(const [id,r] of recs)recs2[id]={...r,photo:''};for(const [id,l] of lists)lists2[id]=l;
-  try{await be.save('mes-vinyles-'+today()+'.json',JSON.stringify({app:'mes-vinyles',v:1,at:new Date().toISOString(),recs:recs2,lists:lists2}))}catch{toast("La sauvegarde n'a pas été enregistrée.")}
+  try{await be.save('idigger-'+today()+'.json',JSON.stringify({app:'mes-vinyles',v:1,at:new Date().toISOString(),recs:recs2,lists:lists2}))}catch{toast("La sauvegarde n'a pas été enregistrée.")}
 };
 const restore=t=>{
-  let o;try{o=JSON.parse(t)}catch{}if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde de Mes vinyles.");
+  let o;try{o=JSON.parse(t)}catch{}if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde d'iDigger.");
   if(demo){demo=false;recs.clear();lists.clear();be.resume?.()}
   const ch={},back={},ok=id=>/^[\w~-]{1,60}$/.test(id);let n=0,m=0;
   for(const id in o.recs)if(ok(id)&&!isList(id)&&o.recs[id]){ch[id]=make({...o.recs[id],photo:recs.get(id)?.photo||''});back[id]=recs.get(id)||null;n++}

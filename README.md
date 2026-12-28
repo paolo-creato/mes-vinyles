@@ -1,4 +1,4 @@
-# Mes vinyles
+# iDigger
 
 App de collection de vinyles pour l'écran d'accueil de l'iPhone : disques, morceaux, BPM et crates.
 
