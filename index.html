@@ -33,9 +33,11 @@ h1{flex:1;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .ib{width:44px;height:44px;display:grid;place-items:center;color:var(--link);border-radius:50%}
 .ib:active{background:var(--cell)}
 #sum{color:var(--dim);font-size:15px;min-height:20px}
-#stick{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(var(--top) + 8px) 0 8px;margin-top:calc(-1*var(--top))}
-#stick{transition:transform .22s ease-out}
-#stick.up:not(:has(:focus-visible)){transform:translateY(-101%)}
+#stick{position:sticky;z-index:2;background:var(--bg);padding:calc(var(--top) + 8px) 0 8px}
+/* le bandeau défile avec la page, sous le doigt, sans animation : #lead le place, « sticky » par le bas l'arrête en haut de l'écran */
+html{overflow-anchor:none}
+#deck{display:flow-root;margin-top:calc(-1*var(--top))}
+#full{position:fixed;inset:0 auto 0 0;width:0;visibility:hidden;pointer-events:none}
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:var(--bg);z-index:3}
 @media(max-width:389px){h1{font-size:28px}}
 @media(max-width:350px){#dice{display:none}h1{font-size:26px}}
@@ -219,7 +221,7 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 #toast button{color:var(--link);font-weight:600;min-height:32px}
 ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
 @media(max-width:350px){nav button{width:74px}}
-@media(prefers-reduced-motion:reduce){#stick{transition:none}dialog[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -252,7 +254,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
   </header>
   <div id="sum" role="status"></div>
   <div id="notes"></div>
-  <div id="stick">
+  <div id="deck"><div id="lead"></div><div id="stick">
     <div id="by" role="group" aria-label="Afficher par"><button data-t="have">Disques</button><button data-t="artists">Artistes</button><button data-t="tracks">Morceaux</button><button data-t="labels">Labels</button></div>
     <div class="find">
       <label><svg class="i" style="width:20px"><use href="#s-find"/></svg><input id="q" type="search" placeholder="Artiste, morceau, label, réf." aria-label="Rechercher" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
@@ -261,8 +263,9 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
     <div id="chips"></div>
   </div>
   <div id="body"></div>
-  <div id="end"></div>
+  <div id="end"></div></div>
 </main>
+<div id="full"></div>
 
 <div id="bar">
   <nav id="tabs">
@@ -337,7 +340,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='28 déc. 2026, 5';
+const web=!self.claude?.use,VER='28 déc. 2026, 6';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -517,7 +520,8 @@ const notes=()=>{
 const spines=(list,big)=>{let x=0,s='';for(const [,r] of list.slice(0,70)){const w=(3+hash(r.title)%4)*(big?2.5:1),[a,b]=tint(r),y=4+hash(r.artist+r.title)%7;s+=`<path d="M${x} ${y}h${w}V74h-${w}z" fill="${a}"/><path d="M${x} ${y+14}h${w}v${8+hash(r.title)%20}h-${w}z" fill="${b}"/>`;x+=w+.6}return `<svg class="spines" viewBox="0 0 ${Math.max(x,340)} 74" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${s}</svg>`};
 const allPlaces=()=>{const m={};for(const e of recs)(m[e[1].place]??=[]).push(e);return m};
 const bar=()=>{if(!pick)return;$('h1').textContent=plural(pick.size,'choisi');const T=tab==='tracks';for(const b of ['pPlace','pTag','pDel']){$(b).hidden=T;$(b).disabled=!pick.size}$('pList').disabled=!pick.size;$('pList').textContent=goal&&lists.has(goal)?'Ajouter à la crate':T?'Ajouter à une crate':'Crate'};
-const render=()=>{
+const render=()=>{draw();setLead(lead)};
+const draw=()=>{
   dup={};for(const r of recs.values()){const k=same(r);dup[k]=(dup[k]||0)+1}
   document.querySelectorAll('#by button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
   document.querySelectorAll('#tabs button').forEach(b=>(VIEWS.includes(tab)?'coll':tab)===b.dataset.t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -583,6 +587,8 @@ const stats=()=>{
     +(most?`<div class="tb"><button data-open="${esc(most[0])}"><span>Le plus joué</span><span>${esc(most[1].title)}, ${most[1].plays} fois</span></button></div>`:'');
 };
 /* un changement de données ne redessine l'écran qu'une fois par image */
+let lead=0;
+const setLead=n=>{const st=$('stick'),h=st.offsetHeight;lead=st.hidden?0:Math.max(0,Math.min(n,$('deck').offsetHeight-h));$('lead').style.height=lead+'px';st.style.marginBottom=-lead+'px';st.style.bottom=$('full').offsetHeight-h+'px'};
 let q1=0;const changed=()=>{if(!q1)q1=requestAnimationFrame(()=>{q1=0;render();if($('dBac').open)syncBac();if($('dRec').open&&cur)recs.has(cur)?sheet():$('dRec').close();if($('dCrate').open&&cl&&!dragging)lists.has(cl)?crate():$('dCrate').close()})};
 const more=()=>{if(!VIEWS.includes(tab)||shown>=rows.length)return;const from=shown;shown+=60;const d=document.createElement('div');d.innerHTML=cards(from,shown);const f=d.firstElementChild,last=$('body').lastElementChild;if(f&&last&&!f.matches('h2')&&f.className===last.className){last.append(...f.children);f.remove()}hydrate($('body'));hydrate(d);$('body').append(...d.children)};
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&shown<rows.length){more();io.unobserve($('end'));io.observe($('end'))}},{rootMargin:'900px'});io.observe($('end'));
@@ -1471,8 +1477,17 @@ $('back').onclick=()=>{const b=back;grp=null;shown=b.shown;q=$('q').value=b.q||'
 $('add').onclick=()=>{if(!blocked())tab==='crates'?newList():seek()};
 $('more').onclick=()=>pick?endPick():menu();
 $('view').onclick=()=>{view=view==='grid'?'list':'grid';pref.set('view',view);render()};
-/* le menu et la recherche s'effacent quand on descend, reviennent dès qu'on remonte */
-let sy=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-sy;if(Math.abs(d)<8||y>170&&y>document.documentElement.scrollHeight-innerHeight-4&&d<0)return;sy=y;$('stick').classList.toggle('up',d>0&&y>170&&document.activeElement!==$('q'))},{passive:true});
+/* On n'agit qu'au changement de sens : en descendant, le bandeau est posé là où il se trouve et part avec la page ;
+   en remontant, il est posé juste au-dessus de l'écran et revient avec elle. Le rebond d'iOS, hors limites, ne compte pas. */
+let sy=0;
+$('q').addEventListener('blur',()=>sy=Math.max(0,scrollY));
+const slide=()=>{
+  const max=Math.max(0,document.documentElement.scrollHeight-innerHeight),y=Math.min(max,Math.max(0,scrollY)),was=sy,flow=$('deck').offsetTop,h=$('stick').offsetHeight;sy=y;if(y===was||!h)return;
+  if(document.activeElement===$('q')){if(flow+lead<y)setLead(y-flow)}
+  else if(y>was){if(flow+lead>was)setLead(was-flow)}
+  else if(flow+lead+h<was)setLead(was-h-flow);
+};
+addEventListener('scroll',slide,{passive:true});addEventListener('resize',()=>setLead(lead));
 $('dice').onclick=()=>{if(!rows.length)return;const x=rows[Math.floor(Math.random()*rows.length)];x[2]?play(x[0].slice(0,x[0].lastIndexOf(':')),x[3]):open(x[0])};
 $('pAll').onclick=()=>{pick=pick.size===rows.length?new Set:new Set(rows.map(x=>x[0]));render()};
 $('pPlace').onclick=()=>{if(!blocked())pickPlace([...pick])};
