@@ -136,9 +136,23 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .opts .chip{min-height:40px;background:#242428}.opts .chip[aria-pressed=true]{background:var(--blue)}
 .foot{position:sticky;bottom:calc(-1*var(--bot) - 8px);background:#121214;margin:0 -16px;padding:4px 16px calc(var(--bot) + 8px);margin-bottom:calc(-1*var(--bot) - 8px)}
 
-#dCov{display:block;width:min(100%,330px,46dvh);margin:6px auto 18px}
+#dRec{background:#121214}
+#dRec .hd{background:rgba(18,18,20,.28);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#dRec .hd button{color:#fff}
+/* fond : la pochette elle-même, floutée par l'affichage ; aucune couleur n'est lue ni gardée */
+.amb{position:absolute;inset:0 0 auto;height:min(560px,80dvh);z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
+.amb .cov{position:absolute;inset:-60px;aspect-ratio:auto;border-radius:0;filter:blur(48px) saturate(1.5) brightness(.42)}
+.top{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;margin:8px 0 12px}
+.top .ttl{text-align:left;font-size:22px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.top .art{text-align:left;color:#fff;font-size:17px;min-height:32px}.top .ref{color:rgba(255,255,255,.72);font-size:14px;overflow-wrap:anywhere}
+.top .stars{justify-content:flex-start;margin:2px 0 -8px -10px}.top .stars button{width:36px;color:rgba(255,255,255,.38)}.top .stars .on{color:var(--orange)}
+.top.zoom{grid-template-columns:1fr}.top.zoom .ttl,.top.zoom .art,.top.zoom .ref{text-align:center}.top.zoom .stars{justify-content:center;margin:2px 0 0}.top.zoom #dCov{width:min(100%,360px,52dvh);margin:auto}
+#dRec .tb,#dRec .acts .big{background:rgba(255,255,255,.1)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .big{min-height:46px;margin:0;padding:6px 8px;font-size:16px}
+.thd{display:flex;justify-content:space-between;padding:0 14px;margin:16px 0 -8px;font-size:14px;color:rgba(255,255,255,.72)}
+#dCov{display:block;width:100%}
 .cov img.w{opacity:0}.cov img.w.on{opacity:1}
-#dCov .cov{border-radius:8px;box-shadow:0 14px 40px #000}
+#dCov .cov{border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .ttl{text-align:center;font-size:24px;line-height:1.15;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
 .art{text-align:center;color:var(--link);font-size:18px;display:block;width:100%;min-height:36px;overflow-wrap:anywhere}
 .stars{display:flex;justify-content:center;margin-bottom:8px}
@@ -149,10 +163,10 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .tb>*+*{border-top:.5px solid var(--line)}
 .tb span:first-child{color:var(--dim);flex:none}
 .tb span:last-child{text-align:right;overflow-wrap:anywhere;white-space:pre-wrap}
-.tb button span:last-child{color:var(--link)}
+.tb button>span:last-child{color:var(--link)}.no span{color:inherit!important}
 .trk{gap:10px!important;justify-content:flex-start!important}.trk>span{color:var(--ink)!important}
 .trk .n{width:30px;color:var(--dim)!important}.trk .m{flex:1;text-align:left!important;white-space:normal!important}.trk .m small{display:block;color:var(--dim);font-size:14px}
-.trk .v,.list .bpm{font-variant-numeric:tabular-nums;font-weight:600;font-size:17px;color:var(--ink)!important}.v.no,.list .bpm.no{color:#6f6f76!important;font-weight:400}
+.trk .v,.list .bpm{font-variant-numeric:tabular-nums;font-weight:650;font-size:25px;line-height:1;letter-spacing:-.02em;color:var(--ink)!important}.v.no,.list .bpm.no{color:#8a8a91!important;font-weight:400;font-size:18px}
 .hit{color:var(--link)!important}
 .bpi .n{width:30px;flex:none;color:var(--dim)}.bpi .m{flex:1;color:var(--ink)!important;text-align:left!important;white-space:normal!important}
 .bpi input{width:84px;min-height:44px;flex:none;text-align:center;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;background:#2c2c31;border:0;border-radius:10px;color:var(--ink)}
@@ -276,7 +290,7 @@ const make=o=>{const r={...BLANK};for(const k in r)if(o[k]!==undefined&&o[k]!==n
 const GRADES=['Mint (M)','Near Mint (NM or M-)','Very Good Plus (VG+)','Very Good (VG)','Good Plus (G+)','Good (G)','Fair (F)','Poor (P)'];
 const short=g=>/\(([^)]+)\)/.exec(g||'')?.[1].split(' or ')[0]||g||'';
 const kind=r=>{const f=r.format;return /CD/.test(f)?'CD':/Cass/i.test(f)?'Cassette':/LP|Album/.test(f)?'LP':/12"/.test(f)?'Maxi 12"':/10"/.test(f)?'10"':/7"/.test(f)?'45 t. 7"':f?'Autre format':'Format inconnu'};
-const sty=(r,t)=>t.s.length?t.s:r.styles,bpmText=b=>b?String(b).replace('.',','):'';
+const sty=(r,t)=>t.s.length?t.s:r.styles,bpmText=b=>b?String(b).replace('.',','):'',NOBPM='<span aria-label="BPM inconnu">–</span>';
 const EDGE=[90,100,110,115,120,125,130,135,140,150,175],zone=b=>{if(!b)return'Sans BPM';const i=EDGE.findIndex(e=>b<e);return i<0?'175 et plus':i?`${EDGE[i-1]} à ${EDGE[i]-1}`:'Moins de 90'};
 const dec=r=>r.year?Math.floor(r.year/10)*10+'s':'Année inconnue';
 /* achat : bought date, shop lieu, price texte libre. Sans date d'achat, la date d'ajout sert de date d'acquisition */
@@ -454,7 +468,7 @@ const head={artist:r=>letter(r.artist),title:r=>letter(r.title),label:r=>r.label
 const card=x=>{
   if(G()){const [k,n,L]=x;return `<button class="rec" data-g="${esc(k)}">${cover(L[0][1])}<b>${esc(n)}</b><i>${plural(L.length,'disque')}</i><span class="end">›</span></button>`}
   const [id,r,t,i]=x;
-  if(t)return `<button class="rec" data-id="${id.slice(0,id.lastIndexOf(':'))}" data-i="${i}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(t.t)||'Sans titre'}</b><i>${esc([t.a||r.artist,r.title,t.p].filter(Boolean).join(' · '))}</i><span class="end bpm${t.b?'':' no'}">${bpmText(t.b)||'BPM ?'}</span></button>`;
+  if(t)return `<button class="rec" data-id="${id.slice(0,id.lastIndexOf(':'))}" data-i="${i}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(t.t)||'Sans titre'}</b><i>${esc([t.a||r.artist,r.title,t.p].filter(Boolean).join(' · '))}</i><span class="end bpm${t.b?'':' no'}">${bpmText(t.b)||NOBPM}</span></button>`;
   const w=words(),hit=w.length&&!w.every(x=>core(r).includes(x))&&(r.tracks.find(x=>w.every(y=>own(x).includes(y)))||r.tracks.find(x=>w.some(y=>own(x).includes(y)&&!core(r).includes(y)))),so=grp?.k==='labels'?'label':sorts.have;
   return `<button class="rec" data-id="${id}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(r.title)||'Sans titre'}</b><i${hit?' class="hit"':''}>${hit?esc([hit.p,hit.t].filter(Boolean).join(' · ')):(esc(r.artist)||'Artiste inconnu')}</i><span class="end">${esc({label:r.cat,last:r.plays?r.plays+' ×':'',added:day(acq(r)),price:r.price,shop:r.price}[so]??(r.year||''))}</span></button>`;
 };
@@ -584,16 +598,17 @@ $('dBpm').addEventListener('click',e=>{if(e.target.dataset.n&&keepBpm()){const l
 $('dBpm').addEventListener('close',()=>{keepBpm();bp=null});
 
 /* ---------- Fiche ---------- */
-let cur=null,busy=null;
+let cur=null,busy=null,zoom=false;
 const sheet=()=>{
   const r=recs.get(cur),row=(k,v,a='')=>v?a?`<button data-a="${a}"><span>${k}</span><span>${esc(v)}</span></button>`:`<div><span>${k}</span><span>${esc(v)}</span></div>`:'';
   const top=$('dRec').scrollTop;
   fill($('dRec'),`<div class="hd"><button data-close>Fermer</button><h2></h2><button data-a="edit">Modifier</button></div>
-  <button id="dCov" data-a="photo" aria-label="Changer la photo de la pochette">${cover(r)}</button>
-  <h3 class="ttl">${esc(r.title)||'Sans titre'}</h3><button class="art" data-a="artist">${esc(r.artist)||'Artiste inconnu'}</button>
-  <div class="stars" role="group" aria-label="Note">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${n<=r.rating?'on':''}" aria-label="${n} sur 5" aria-pressed="${n===r.rating}">${icon('star')}</button>`).join('')}</div>
-  <button class="big ${r.last===today()?'':'pri'}" data-a="play">${r.last===today()?'Joué aujourd\'hui':'Marquer comme joué'}</button>
-  ${r.tracks.length?`<div class="tb">${r.tracks.map((t,i)=>`<button class="trk" data-tr="${i}"><span class="n">${esc(t.p)}</span><span class="m">${esc(t.t)||'Sans titre'}${t.a||t.s.length||t.d?`<small>${esc([t.a,t.s.join(', '),t.d].filter(Boolean).join(' · '))}</small>`:''}</span><span class="v${t.b?'':' no'}">${bpmText(t.b)||'BPM ?'}</span></button>`).join('')}</div>`:''}
+  <div class="amb" aria-hidden="true">${cover(r)}</div>
+  <div class="top${zoom?' zoom':''}"><button id="dCov" data-a="zoom" aria-label="${zoom?'Réduire':'Agrandir'} la pochette">${cover(r)}</button><div>
+  <h3 class="ttl">${esc(r.title)||'Sans titre'}</h3><button class="art" data-a="artist">${esc(r.artist)||'Artiste inconnu'}</button><p class="ref">${esc([labelsOf(r)[0],r.cat.split(', ')[0],r.year].filter(Boolean).join(' · '))}</p>
+  <div class="stars" role="group" aria-label="Note">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${n<=r.rating?'on':''}" aria-label="${n} sur 5" aria-pressed="${n===r.rating}">${icon('star')}</button>`).join('')}</div></div></div>
+  <div class="acts"><button class="big" data-a="play">${r.last===today()?'Joué aujourd\'hui':'Marquer joué'}</button><button class="big" data-a="list">Mettre en crate</button></div>
+  ${r.tracks.length?`<div class="thd" aria-hidden="true"><span>${plural(r.tracks.length,'morceau')}</span><span>BPM</span></div><div class="tb">${r.tracks.map((t,i)=>`<button class="trk" data-tr="${i}"><span class="n">${esc(t.p)}</span><span class="m">${esc(t.t)||'Sans titre'}${t.a||t.s.length||t.d?`<small>${esc([t.a,t.s.join(', '),t.d].filter(Boolean).join(' · '))}</small>`:''}</span><span class="v${t.b?'':' no'}">${bpmText(t.b)||NOBPM}</span></button>`).join('')}</div>`:''}
   ${busy===cur?'<button class="big" disabled>Recherche sur Discogs…</button>':r.got?'':r.rid?`<button class="big" data-a="load">Récupérer les morceaux et styles</button>`:'<button class="big" data-a="find">Trouver ses morceaux sur Discogs</button>'}
   ${r.tracks.length?'<button class="big" data-a="face">Mesurer les pistes au micro</button><button class="big" data-a="bpms">Saisir les BPM du disque</button>':''}
   <button class="big" data-a="newt">Ajouter un morceau</button>
@@ -602,13 +617,15 @@ const sheet=()=>{
   <div class="tb">${row('Label',r.label,'label')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Notes',r.notes)}</div>
   ${/^\d+$/.test(r.rid)?`<div class="tb"><a href="https://www.discogs.com/release/${r.rid}" target="_blank" rel="noopener">${web?'Data provided by Discogs.':'Voir sur Discogs'}</a></div>`:''}
   <div class="tb"><a href="${campUrl(r)}" target="_blank" rel="noopener">Chercher sur Bandcamp</a></div>
-  <button class="big del" data-a="del" style="margin-top:20px">Supprimer</button>`);
+  <button class="big" data-a="photo">${r.photo?'Changer':'Prendre'} la photo de la pochette</button>
+  <button class="big del" data-a="del">Supprimer</button>`);
   hydrate($('dRec'));$('dRec').scrollTop=top;
 };
-const open=id=>{cur=id;sheet();if(!$('dRec').open)$('dRec').showModal();$('dRec').scrollTop=0};
+const open=id=>{cur=id;zoom=false;sheet();if(!$('dRec').open)$('dRec').showModal();$('dRec').scrollTop=0};
 $('dRec').onclick=e=>{
   const s=e.target.closest('[data-star]'),a=e.target.closest('[data-a]')?.dataset.a,r=recs.get(cur),id=cur;if(!r)return;
   if(a==='artist'&&r.artist||a==='label'&&r.label){$('dRec').close();F={};pref.set('filters',F);return a==='label'?openGrp('labels',labelsOf(r)[0]):openGrp('artists',r.artist)}
+  if(a==='zoom'){zoom=!zoom;return sheet()}
   if((s||a)&&blocked())return;
   if(s)patch(id,{rating:+s.dataset.star===r.rating?0:+s.dataset.star});
   const tr=e.target.closest('[data-tr]');if(tr)return openTrack(id,+tr.dataset.tr,r.tracks.map((_,i)=>[id,i]));
