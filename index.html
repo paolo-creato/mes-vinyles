@@ -8,20 +8,22 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="iDigger">
 <link rel="apple-touch-icon" href="icon-180.png"><!--pwa-->
 <meta name="robots" content="noindex"><!--pwa-->
 <link rel="manifest" href="manifest.webmanifest"><!--pwa-->
 <style>
 :root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#98989f;--cell:#1a1a1d;--press:#3a3a3f;--line:#2c2c30;--blue:#0a84ff;--link:#4aa3ff;--green:#30d158;--orange:#ff9f0a;--red:#ff6259;--glass:rgba(44,44,46,.78);--rim:rgba(255,255,255,.22);
---top:env(safe-area-inset-top,0px);--bot:max(env(safe-area-inset-bottom,0px),14px)}
+--top:max(env(safe-area-inset-top,0px),4px);--bot:max(env(safe-area-inset-bottom,0px),14px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;touch-action:manipulation;cursor:pointer;text-align:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 a{color:var(--link);text-decoration:none}
+/* pas d'anneau au toucher : iOS le met sur le premier bouton de chaque fenêtre. Il reste pour qui navigue au clavier */
+html:not(.kb) :is(button,a,dialog,[tabindex]):focus{outline:none}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
@@ -38,9 +40,11 @@ h1{flex:1;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 html{overflow-anchor:none}
 #deck{display:flow-root;margin-top:calc(-1*var(--top))}
 #full{position:fixed;inset:0 auto 0 0;width:0;visibility:hidden;pointer-events:none}
-body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:var(--bg);z-index:3}
+/* bande opaque en haut : iOS 26 floute le bord de l'écran sauf s'il y trouve un élément fixe, uni, de plus de 10 px */
+#cap{position:fixed;top:0;left:0;right:0;height:calc(var(--top) + 8px);background-color:#000;z-index:3;pointer-events:none}
 @media(max-width:389px){h1{font-size:28px}}
 @media(max-width:350px){#dice{display:none}h1{font-size:26px}}
+#notes{position:relative;z-index:3}
 #by{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px;margin-bottom:8px;border-radius:12px;background:var(--cell)}
 #by[hidden]{display:none}
 #by button{min-height:44px;border-radius:10px;font-size:15px;font-weight:500;text-align:center;white-space:nowrap}
@@ -159,7 +163,7 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .foot{position:sticky;bottom:calc(-1*var(--bot) - 8px);background:#121214;margin:0 -16px;padding:4px 16px calc(var(--bot) + 8px);margin-bottom:calc(-1*var(--bot) - 8px)}
 
 #dRec{background:#121214}
-#dRec .hd{background:rgba(18,18,20,.28);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#dRec .hd{background:none}#dRec.down .hd{background:#121214}
 #dRec .hd button{color:#fff}
 /* fond : la pochette elle-même, floutée par l'affichage ; aucune couleur n'est lue ni gardée */
 .amb{position:absolute;inset:0 0 auto;height:min(560px,80dvh);z-index:-1;overflow:hidden;pointer-events:none;-webkit-mask:linear-gradient(#000 35%,transparent);mask:linear-gradient(#000 35%,transparent)}
@@ -265,7 +269,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
   <div id="body"></div>
   <div id="end"></div></div>
 </main>
-<div id="full"></div>
+<div id="full"></div><div id="cap" aria-hidden="true"></div>
 
 <div id="bar">
   <nav id="tabs">
@@ -340,7 +344,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='28 déc. 2026, 6';
+const web=!self.claude?.use,VER='29 déc. 2026, 1';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -652,6 +656,7 @@ const sheet=()=>{
   hydrate($('dRec'));$('dRec').scrollTop=top;
 };
 const open=id=>{cur=id;zoom=false;sheet();if(!$('dRec').open)$('dRec').showModal();$('dRec').scrollTop=0};
+$('dRec').addEventListener('scroll',()=>$('dRec').classList.toggle('down',$('dRec').scrollTop>10),{passive:true});
 $('dRec').onclick=e=>{
   const s=e.target.closest('[data-star]'),a=e.target.closest('[data-a]')?.dataset.a,r=recs.get(cur),id=cur;if(!r)return;
   if(a==='artist'&&r.artist||a==='label'&&r.label){$('dRec').close();F={};pref.set('filters',F);return a==='label'?openGrp('labels',labelsOf(r)[0]):openGrp('artists',r.artist)}
@@ -1479,6 +1484,8 @@ $('more').onclick=()=>pick?endPick():menu();
 $('view').onclick=()=>{view=view==='grid'?'list':'grid';pref.set('view',view);render()};
 /* On n'agit qu'au changement de sens : en descendant, le bandeau est posé là où il se trouve et part avec la page ;
    en remontant, il est posé juste au-dessus de l'écran et revient avec elle. Le rebond d'iOS, hors limites, ne compte pas. */
+addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key))document.documentElement.classList.add('kb')},true);
+addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
 let sy=0;
 $('q').addEventListener('blur',()=>sy=Math.max(0,scrollY));
 const slide=()=>{
