@@ -34,6 +34,12 @@ h1{flex:1;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .ib:active{background:var(--cell)}
 #sum{color:var(--dim);font-size:15px;min-height:20px}
 #stick{position:sticky;top:0;z-index:2;background:var(--bg);padding:calc(var(--top) + 8px) 0 8px;margin-top:calc(-1*var(--top))}
+#by{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:2px;margin-bottom:8px;border-radius:12px;background:var(--cell)}
+#by[hidden]{display:none}
+#by button{min-height:44px;border-radius:10px;font-size:15px;font-weight:500;text-align:center;white-space:nowrap}
+#by [aria-pressed=true]{background:var(--blue);font-weight:600}
+#back{margin-left:-12px;flex:none}
+h1.sub{font-size:26px;overflow-wrap:anywhere}
 .find{display:flex;gap:8px}
 .find label{flex:1;display:flex;align-items:center;gap:8px;background:var(--cell);border-radius:12px;padding:0 12px;color:var(--dim)}
 .find label:focus-within{outline:2px solid var(--blue)}
@@ -76,6 +82,20 @@ h1{flex:1;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .row2{display:flex;align-items:stretch}
 .crates{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 14px}
 
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tiles div{background:var(--cell);border-radius:14px;padding:12px 14px}
+.tiles b{display:block;font-size:28px;line-height:1.15;font-weight:650;letter-spacing:-.01em;overflow-wrap:anywhere}
+.tiles span{color:var(--dim);font-size:15px}
+.cap{font-size:15px;margin-top:10px}
+.bars{background:var(--cell);border-radius:14px;padding:4px 14px}
+.bars button{display:grid;grid-template-columns:minmax(0,9.5em) 1fr minmax(2.2em,auto);gap:12px;align-items:center;width:100%;min-height:44px;font-size:16px}
+.bars .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .t i{display:block;height:10px;border-radius:0 4px 4px 0;background:var(--blue)}
+.bars .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.bars .n small{display:block;color:var(--dim);font-weight:400;font-size:13px}
+.buy{display:block;position:relative;width:100%;padding:10px 0 10px 40px;border-bottom:.5px solid var(--line)}
+.buy::before{content:"";position:absolute;left:2px;top:14px;width:24px;height:24px;border-radius:50%;border:2px solid #6f6f76}
+.buy[aria-pressed=true]::before{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/18px no-repeat}
+.buy b,.buy span,.buy small{display:block;overflow-wrap:anywhere}.buy span{color:var(--dim);font-size:15px}.buy .v{color:var(--ink)}.buy small{color:var(--dim);font-size:14px}.buy .warn{color:var(--orange)}
 .empty{text-align:center;padding:26px 0;max-width:420px;margin:auto}
 .empty .stack{width:210px;margin:0 auto 26px;display:block;overflow:visible}
 .empty h2{font-size:22px;line-height:1.2}
@@ -187,6 +207,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
 
 <main>
   <header>
+    <button class="ib" id="back" aria-label="Retour" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
     <h1 id="h1">Collection</h1>
     <button class="ib" id="dice" aria-label="Tirer un disque au hasard"><svg class="i"><use href="#s-dice"/></svg></button>
     <button class="ib" id="view" aria-label="Changer l'affichage"><svg class="i"><use href="#s-list"/></svg></button>
@@ -195,6 +216,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
   <div id="sum" role="status"></div>
   <div id="notes"></div>
   <div id="stick">
+    <div id="by" role="group" aria-label="Afficher par"><button data-t="have">Disques</button><button data-t="artists">Artistes</button><button data-t="tracks">Morceaux</button><button data-t="labels">Labels</button></div>
     <div class="find">
       <label><svg class="i" style="width:20px"><use href="#s-find"/></svg><input id="q" type="search" placeholder="Artiste, morceau, label, réf." aria-label="Rechercher" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
       <button id="filter" aria-label="Filtrer et trier"><svg class="i"><use href="#s-filter"/></svg></button>
@@ -207,9 +229,9 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
 
 <div id="bar">
   <nav id="tabs">
-    <button data-t="have"><svg class="i"><use href="#s-disc"/></svg>Disques</button>
-    <button data-t="tracks"><svg class="i"><use href="#s-note"/></svg>Morceaux</button>
+    <button data-t="coll"><svg class="i"><use href="#s-disc"/></svg>Collection</button>
     <button data-t="crates"><svg class="i"><use href="#s-place"/></svg>Crates</button>
+    <button data-t="stats"><svg class="i"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Chiffres</button>
       </nav>
   <button id="add" aria-label="Ajouter"><svg class="i" style="width:28px;height:28px"><use href="#s-plus"/></svg></button>
   <div id="pickbar" hidden><button id="pAll">Tout</button><button id="pPlace">Rangement</button><button id="pTag">Tag</button><button id="pList">Crate</button><button id="pDel" class="del">Supprimer</button></div>
@@ -247,7 +269,7 @@ const pref={get(k,d){try{return JSON.parse(localStorage.getItem('vin.'+k))??d}ca
 const icon=n=>`<svg class="i"><use href="#s-${n}"/></svg>`;
 
 /* ---------- Un disque : tous les champs existent toujours ---------- */
-const BLANK={artist:'',title:'',label:'',cat:'',format:'',year:0,media:'',sleeve:'',notes:'',place:'',tags:[],price:'',rating:0,rid:'',added:'',plays:0,last:'',photo:'',country:'',styles:[],tracks:[],got:false};
+const BLANK={artist:'',title:'',label:'',cat:'',format:'',year:0,media:'',sleeve:'',notes:'',place:'',tags:[],price:'',bought:'',shop:'',rating:0,rid:'',added:'',plays:0,last:'',photo:'',country:'',styles:[],tracks:[],got:false};
 /* morceau : p position, t titre, a artiste si différent du disque, d durée, b BPM (0 : inconnu), s styles propres (vide : ceux du disque) */
 const track=o=>({k:o.k||hash((o.p||'')+'|'+(o.t||'')).toString(36),p:o.p||'',t:o.t||'',a:o.a||'',d:o.d||'',b:+o.b||0,s:Array.isArray(o.s)?o.s:[]});
 const make=o=>{const r={...BLANK};for(const k in r)if(o[k]!==undefined&&o[k]!==null)r[k]=o[k];r.tracks=r.tracks.map(track);return r};
@@ -257,6 +279,15 @@ const kind=r=>{const f=r.format;return /CD/.test(f)?'CD':/Cass/i.test(f)?'Casset
 const sty=(r,t)=>t.s.length?t.s:r.styles,bpmText=b=>b?String(b).replace('.',','):'';
 const EDGE=[90,100,110,115,120,125,130,135,140,150,175],zone=b=>{if(!b)return'Sans BPM';const i=EDGE.findIndex(e=>b<e);return i<0?'175 et plus':i?`${EDGE[i-1]} à ${EDGE[i]-1}`:'Moins de 90'};
 const dec=r=>r.year?Math.floor(r.year/10)*10+'s':'Année inconnue';
+/* achat : bought date, shop lieu, price texte libre. Sans date d'achat, la date d'ajout sert de date d'acquisition */
+const acq=r=>r.bought||r.added,DAY=/^\d{4}-\d\d-\d\d$/;
+const priceOf=r=>{const m=/\d[\d\s.,]*/.exec(r.price||'');if(!m)return null;
+  let n=m[0].replace(/\s/g,'').replace(/[.,]+$/,'');const i=Math.max(n.lastIndexOf('.'),n.lastIndexOf(','));if(i>=0)n=n.length-i-1===3?n.replace(/[.,]/g,''):n.slice(0,i).replace(/[.,]/g,'')+'.'+n.slice(i+1);
+  return{n:+n,c:/£|gbp/i.test(r.price)?'GBP':/\$|usd/i.test(r.price)?'USD':/chf/i.test(r.price)?'CHF':/¥|jpy/i.test(r.price)?'JPY':'EUR'}};
+const money=(n,c='EUR')=>n.toLocaleString('fr-FR',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+/* « 12,5 » devient « 12,50 € » ; ce qui n'est pas un simple montant reste tel quel */
+const plain=s=>s.replace(/[\u00a0\u202f]/g,' ');
+const normPrice=v=>/^\d[\d\s.,]*€?$/.test(v)?plain(money(priceOf({price:v}).n)):v;
 const same=r=>fold(r.artist)+'|'+fold(r.title);
 
 /* ---------- Stockage ----------
@@ -363,52 +394,72 @@ const cover=r=>`<span class="cov">${sleeve(r)}${r.photo?`<img alt="" data-p="${e
 const hydrate=el=>{if(web)hydrateWeb(el);el.querySelectorAll('img[data-p]').forEach(async i=>{const p=i.dataset.p;i.removeAttribute('data-p');i.onload=()=>i.hidden=false;try{i.src=await be.photo(p)}catch{}})};
 
 /* ---------- Recherche, filtres, tri ---------- */
-let tab='have',q='',F=pref.get('filters',{}),sorts={have:'artist',tracks:'tt',...pref.get('sorts',{})},view=pref.get('view','grid'),pick=null,shown=60,rows=[];
-const GROUPS={bpm:'BPM',style:'Style',kind:'Format',dec:'Décennie',place:'Rangement',tag:'Tag',grade:'État du disque',more:'À retrouver'},SHOW={have:['style','kind','dec','place','tag','grade','more'],tracks:['bpm','style','kind','dec','place','tag']};
+/* quatre façons de ranger la collection ; grp : l'artiste ou le label ouvert */
+const VIEWS=['have','artists','tracks','labels'];
+let by=pref.get('by','have');if(!VIEWS.includes(by))by='have';
+let grp=null,back={y:0,shown:60};
+const G=()=>(tab==='artists'||tab==='labels')&&!grp,K=()=>tab==='tracks'?'tracks':G()?'groups':'have';
+const labelsOf=r=>r.label.split(', ').filter(Boolean),keyOf=s=>fold(s).trim();
+const inGroup=(r,g)=>g.k==='labels'?labelsOf(r).some(l=>keyOf(l)===g.id):keyOf(r.artist)===g.id||r.tracks.some(t=>t.a&&keyOf(t.a)===g.id);
+let tab=by,q='',F=pref.get('filters',{}),sorts={have:'artist',tracks:'tt',groups:'az',...pref.get('sorts',{})},view=pref.get('view','grid'),pick=null,shown=60,rows=[];if(sorts.have==='label')sorts.have='artist';
+const GROUPS={bpm:'BPM',style:'Style',kind:'Format',dec:'Décennie',acq:"Année d'acquisition",shop:"Lieu d'achat",place:'Rangement',tag:'Tag',grade:'État du disque',more:'À retrouver'},SHOW={have:['style','kind','dec','acq','shop','place','tag','grade','more'],tracks:['bpm','style','kind','dec','place','tag']};
 const NOPLACE='Non rangé',half=()=>{const d=new Date();d.setMonth(d.getMonth()-6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 let dup={};
 const vals={
   bpm:(r,t)=>[t?zone(t.b):''],style:(r,t)=>t?sty(r,t):[...new Set([...r.styles,...r.tracks.flatMap(x=>x.s)])],
-  kind:r=>[kind(r)],dec:r=>[dec(r)],place:r=>[r.place||NOPLACE],tag:r=>r.tags,grade:r=>[short(r.media)||'Non noté'],
+  kind:r=>[kind(r)],dec:r=>[dec(r)],acq:r=>[acq(r).slice(0,4)||'Date inconnue'],shop:r=>r.shop?[r.shop]:[],place:r=>[r.place||NOPLACE],tag:r=>r.tags,grade:r=>[short(r.media)||'Non noté'],
   more:r=>[...(r.last?(r.last<half()?['Pas joué depuis 6 mois']:[]):['Jamais joué']),...(dup[same(r)]>1?['En double']:[]),...(r.rating>=4?['4 étoiles et plus']:[])]
 };
-const SORTS={have:{artist:'Artiste',title:'Titre',label:'Label',year:'Année',added:'Ajout récent',last:'Joué récemment'},tracks:{tt:'Titre',ta:'Artiste',bpm:'BPM',disc:'Disque'}};
+const SORTS={groups:{az:'A à Z',n:'Nombre de disques'},have:{artist:'Artiste',title:'Titre',year:'Année',added:"Date d'acquisition",shop:"Lieu d'achat",price:"Prix d'achat",last:'Joué récemment'},tracks:{tt:'Titre',ta:'Artiste',bpm:'BPM',disc:'Disque'}};
+const LACK={year:r=>!r.year,added:r=>!acq(r),shop:r=>!r.shop,price:r=>!priceOf(r),last:r=>!r.last};
 const skey=s=>fold(s).replace(/^(the|les|le|la) (?=.)/,'').replace(/^l'/,'');
 const memo=f=>{const m=new WeakMap;return(o,...x)=>{let v=m.get(o);if(v===undefined)m.set(o,v=f(o,...x));return v}};
-const core=memo(r=>fold([r.artist,r.title,r.label,r.cat,r.cat.replace(/[\s-]/g,''),r.format,r.year||'',r.place,r.tags.join(' '),r.styles.join(' '),r.notes].join(' ')));
+const core=memo(r=>fold([r.artist,r.title,r.label,r.cat,r.cat.replace(/[\s-]/g,''),r.format,r.year||'',r.place,r.tags.join(' '),r.styles.join(' '),r.shop,r.notes].join(' ')));
 const own=memo(t=>fold([t.t,t.a,t.s.join(' '),bpmText(t.b)].join(' ')));
 const text=memo(r=>core(r)+' '+r.tracks.map(own).join(' '));
 const words=()=>fold(q).split(/\s+/).filter(Boolean);
 const active=()=>Object.values(F).reduce((n,a)=>n+a.length,0);
 let only=null;
-const base=()=>only&&pick&&tab==='have'?[...recs].filter(([id])=>only.has(id)):tab==='tracks'?[...recs].flatMap(([id,r])=>r.tracks.map((t,i)=>[id+':'+i,r,t,i])):[...recs];
+const base=()=>only&&pick&&tab==='have'?[...recs].filter(([id])=>only.has(id)):grp?[...recs].filter(([,r])=>inGroup(r,grp)):tab==='tracks'?[...recs].flatMap(([id,r])=>r.tracks.map((t,i)=>[id+':'+i,r,t,i])):[...recs];
 const lacking=()=>[...recs].filter(([,r])=>r.rid&&!r.got&&!r.tracks.length);
 const query=(list,f=F)=>{
-  const w=words(),g=Object.entries(f).filter(([k,a])=>a.length&&SHOW[tab]?.includes(k));
+  const w=G()?[]:words(),g=Object.entries(f).filter(([k,a])=>a.length&&SHOW[K()==='tracks'?'tracks':'have'].includes(k));
   return list.filter(([,r,t])=>{const x=t?own(t)+' '+core(r):text(r);return w.every(y=>x.includes(y))&&g.every(([k,a])=>vals[k](r,t).some(v=>a.includes(v)))});
 };
 const coll=new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
 const ordered=list=>{
   const k=new Map(list.map(([id,r])=>[id,[skey(r.artist),skey(r.title),skey(r.label)]])),A=(a,b)=>coll.compare(k.get(a[0])[0],k.get(b[0])[0])||(a[1].year-b[1].year)||coll.compare(k.get(a[0])[1],k.get(b[0])[1]);
   const by={artist:A,title:(a,b)=>coll.compare(k.get(a[0])[1],k.get(b[0])[1])||A(a,b),label:(a,b)=>(!a[1].label-!b[1].label)||coll.compare(k.get(a[0])[2],k.get(b[0])[2])||coll.compare(a[1].cat,b[1].cat)||A(a,b),
-    year:(a,b)=>(!a[1].year-!b[1].year)||a[1].year-b[1].year||A(a,b),added:(a,b)=>(b[1].added>a[1].added)-(b[1].added<a[1].added)||A(a,b),last:(a,b)=>(b[1].last>a[1].last)-(b[1].last<a[1].last)||A(a,b)};
+    year:(a,b)=>(!a[1].year-!b[1].year)||a[1].year-b[1].year||A(a,b),added:(a,b)=>(acq(b[1])>acq(a[1]))-(acq(b[1])<acq(a[1]))||A(a,b),shop:(a,b)=>(!a[1].shop-!b[1].shop)||coll.compare(a[1].shop,b[1].shop)||A(a,b),price:(a,b)=>(priceOf(b[1])?.n??-1)-(priceOf(a[1])?.n??-1)||A(a,b),last:(a,b)=>(b[1].last>a[1].last)-(b[1].last<a[1].last)||A(a,b)};
   if(list[0]?.[2]){
     const ta=memo(x=>skey(x[2].a||x[1].artist)),tt=memo(x=>skey(x[2].t)),T=(a,b)=>coll.compare(tt(a),tt(b))||A(a,b),D=(a,b)=>A(a,b)||(a[1]===b[1]?0:a[0]<b[0]?-1:1);
     return list.sort({tt:T,ta:(a,b)=>coll.compare(ta(a),ta(b))||T(a,b),bpm:(a,b)=>(!a[2].b-!b[2].b)||a[2].b-b[2].b||T(a,b),disc:(a,b)=>D(a,b)||a[3]-b[3]}[sorts.tracks]||T);
   }
-  return list.sort(by[sorts.have]||A);
+  list.sort((grp?.k==='labels'?by.label:by[sorts.have])||A);
+  /* sens inversé : les disques sans l'information restent à la fin */
+  if(sorts.rev&&grp?.k!=='labels'){const no=LACK[sorts.have]||(()=>false);return[...list.filter(x=>!no(x[1])).reverse(),...list.filter(x=>no(x[1]))]}
+  return list;
+};
+/* regroupe les disques par artiste ou par label : [clé, nom, disques] */
+const groups=list=>{
+  const m=new Map,w=words();
+  for(const e of ordered(list))for(const n of tab==='labels'?labelsOf(e[1]):[e[1].artist||'Artiste inconnu']){const k=keyOf(n);m.has(k)?m.get(k)[2].push(e):m.set(k,[k,n,[e]])}
+  const L=[...m.values()].filter(x=>w.every(y=>x[0].includes(y))),az=(a,b)=>coll.compare(skey(a[1]),skey(b[1]));
+  return L.sort(sorts.groups==='n'?(a,b)=>b[2].length-a[2].length||az(a,b):az);
 };
 const letter=s=>{const c=skey(s)[0]?.toUpperCase()||'';return /[A-Z]/.test(c)?c:'#'};
-const head={artist:r=>letter(r.artist),title:r=>letter(r.title),label:r=>r.label?letter(r.label):'Sans label',year:dec,added:r=>r.added?new Date(+r.added.slice(0,4),r.added.slice(5,7)-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):'Date inconnue',last:r=>r.last?day(r.last):'Jamais joué',tt:(r,t)=>letter(t.t),ta:(r,t)=>letter(t.a||r.artist),bpm:(r,t)=>zone(t.b),disc:r=>letter(r.artist)};
+const head={artist:r=>letter(r.artist),title:r=>letter(r.title),label:r=>r.label?letter(r.label):'Sans label',year:dec,shop:r=>r.shop||'Lieu non renseigné',price:r=>{const p=priceOf(r)?.n;return p==null?'Prix non renseigné':p>=50?'50 et plus':p>=30?'30 à 50':p>=20?'20 à 30':p>=10?'10 à 20':'Moins de 10'},added:r=>acq(r)?new Date(+acq(r).slice(0,4),acq(r).slice(5,7)-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):'Date inconnue',last:r=>r.last?day(r.last):'Jamais joué',tt:(r,t)=>letter(t.t),ta:(r,t)=>letter(t.a||r.artist),bpm:(r,t)=>zone(t.b),disc:r=>letter(r.artist)};
 
 /* ---------- Écran ---------- */
-const card=([id,r,t,i])=>{
+const card=x=>{
+  if(G()){const [k,n,L]=x;return `<button class="rec" data-g="${esc(k)}">${cover(L[0][1])}<b>${esc(n)}</b><i>${plural(L.length,'disque')}</i><span class="end">›</span></button>`}
+  const [id,r,t,i]=x;
   if(t)return `<button class="rec" data-id="${id.slice(0,id.lastIndexOf(':'))}" data-i="${i}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(t.t)||'Sans titre'}</b><i>${esc([t.a||r.artist,r.title,t.p].filter(Boolean).join(' · '))}</i><span class="end bpm${t.b?'':' no'}">${bpmText(t.b)||'BPM ?'}</span></button>`;
-  const w=words(),hit=w.length&&!w.every(x=>core(r).includes(x))&&(r.tracks.find(x=>w.every(y=>own(x).includes(y)))||r.tracks.find(x=>w.some(y=>own(x).includes(y)&&!core(r).includes(y)))),so=sorts.have;
-  return `<button class="rec" data-id="${id}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(r.title)||'Sans titre'}</b><i${hit?' class="hit"':''}>${hit?esc([hit.p,hit.t].filter(Boolean).join(' · ')):(so==='label'&&r.label?esc(r.label)+' · ':'')+(esc(r.artist)||'Artiste inconnu')}</i><span class="end">${esc({label:r.cat,last:r.plays?r.plays+' ×':''}[so]??(r.year||''))}</span></button>`;
+  const w=words(),hit=w.length&&!w.every(x=>core(r).includes(x))&&(r.tracks.find(x=>w.every(y=>own(x).includes(y)))||r.tracks.find(x=>w.some(y=>own(x).includes(y)&&!core(r).includes(y)))),so=grp?.k==='labels'?'label':sorts.have;
+  return `<button class="rec" data-id="${id}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(r.title)||'Sans titre'}</b><i${hit?' class="hit"':''}>${hit?esc([hit.p,hit.t].filter(Boolean).join(' · ')):(esc(r.artist)||'Artiste inconnu')}</i><span class="end">${esc({label:r.cat,last:r.plays?r.plays+' ×':'',added:day(acq(r)),price:r.price,shop:r.price}[so]??(r.year||''))}</span></button>`;
 };
 const cards=(from,to)=>{
-  const flat=view==='grid'&&tab==='have'&&['artist','title','label'].includes(sorts.have),hd=x=>flat?'':head[sorts[tab]](x[1],x[2]);let out='',h=from?hd(rows[from-1]):null,open=false;const c=view==='grid'&&tab==='have'?'grid':'list';
+  const D=K()==='have',flat=grp||(D?view==='grid'&&['artist','title'].includes(sorts.have):G()&&sorts.groups==='n'),hd=x=>flat?'':G()?letter(x[1]):head[sorts[K()]](x[1],x[2]);let out='',h=from?hd(rows[from-1]):null,open=false;const c=view==='grid'&&D?'grid':'list';
   for(let i=from;i<Math.min(to,rows.length);i++){const n=hd(rows[i]);if(n!==h){if(open)out+='</div>';if(n)out+=`<h2 class="sec">${esc(n)}</h2>`;open=false;h=n}if(!open){out+=`<div class="${c}">`;open=true}out+=card(rows[i])}
   return out+(open?'</div>':'');
 };
@@ -430,10 +481,13 @@ const allPlaces=()=>{const m={};for(const e of recs)(m[e[1].place]??=[]).push(e)
 const bar=()=>{if(!pick)return;$('h1').textContent=plural(pick.size,'choisi');const T=tab==='tracks';for(const b of ['pPlace','pTag','pDel']){$(b).hidden=T;$(b).disabled=!pick.size}$('pList').disabled=!pick.size;$('pList').textContent=goal&&lists.has(goal)?'Ajouter à la crate':T?'Ajouter à une crate':'Crate'};
 const render=()=>{
   dup={};for(const r of recs.values()){const k=same(r);dup[k]=(dup[k]||0)+1}
-  document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  const all=base(),C=tab==='crates',none=!all.length;
-  $('h1').textContent=pick?plural(pick.size,'choisi'):{have:'Collection',tracks:'Morceaux',crates:'Crates'}[tab];
-  $('stick').hidden=C||none;$('more').hidden=C;$('dice').hidden=$('view').hidden=C||none||!!pick;if(tab==='tracks')$('view').hidden=true;
+  document.querySelectorAll('#by button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));
+  document.querySelectorAll('#tabs button').forEach(b=>(VIEWS.includes(tab)?'coll':tab)===b.dataset.t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(grp&&![...recs.values()].some(r=>inGroup(r,grp)))grp=null;
+  const S=tab==='stats',C=tab==='crates'||S,T=tab==='tracks',all=base(),none=!all.length;
+  $('h1').textContent=pick?plural(pick.size,'choisi'):S?'Chiffres':C?'Crates':grp?grp.name:'Collection';$('h1').classList.toggle('sub',!!grp&&!pick);$('back').hidden=!grp||!!pick;$('by').hidden=!!pick;
+  $('q').placeholder=G()?(tab==='labels'?'Chercher un label':'Chercher un artiste'):grp?'Chercher dans ces disques':'Artiste, morceau, label, réf.';
+  $('stick').hidden=C||!recs.size;$('more').hidden=C;$('dice').hidden=$('view').hidden=C||none||!!pick;if(T||G())$('view').hidden=true;if(G())$('dice').hidden=true;
   $('more').innerHTML=pick?'OK':icon('more');$('more').setAttribute('aria-label',pick?'Terminer la sélection':"Plus d'options");
   $('view').innerHTML=icon(view==='grid'?'list':'grid');
   $('tabs').hidden=$('add').hidden=!!pick;$('pickbar').hidden=!pick;
@@ -441,16 +495,18 @@ const render=()=>{
   $('filter').classList.toggle('on',active()>0);
   $('chips').innerHTML=Object.entries(F).flatMap(([k,a])=>a.map(v=>`<button class="chip on" data-k="${k}" data-v="${esc(v)}" aria-label="Retirer le filtre ${esc(v)}"><span>${esc(v)}</span>✕</button>`)).join('');
   notes();
-  if(C)return crates();
-  rows=ordered(query(all));
-  const labels=new Set(rows.map(x=>x[1].label).filter(Boolean)).size;
-  const T=tab==='tracks';
-  $('sum').textContent=none?'':rows.length<all.length?`${rows.length.toLocaleString('fr-FR')} sur ${plural(all.length,T?'morceau':'disque')}`:T?plural(all.length,'morceau')+` · ${all.filter(x=>x[2].b).length.toLocaleString('fr-FR')} avec BPM`:plural(all.length,'disque')+(labels?' · '+plural(labels,'label'):'');
+  if(S)return stats();if(C)return crates();
+  rows=G()?groups(query(all)):ordered(query(all));
+  const labels=G()?0:new Set(rows.flatMap(x=>labelsOf(x[1]).map(keyOf))).size,one=tab==='labels'?'label':'artiste';
+  const total=G()&&(q||active())?new Set(all.flatMap(([,r])=>tab==='labels'?labelsOf(r).map(keyOf):[keyOf(r.artist)])).size:0;
+  $('sum').textContent=none?'':G()?(total>rows.length?`${rows.length.toLocaleString('fr-FR')} sur ${plural(total,one)}`:plural(rows.length,one)):rows.length<all.length?`${rows.length.toLocaleString('fr-FR')} sur ${plural(all.length,T?'morceau':'disque')}`:T?plural(all.length,'morceau')+` · ${all.filter(x=>x[2].b).length.toLocaleString('fr-FR')} avec BPM`:plural(all.length,'disque')+(labels&&!grp?' · '+plural(labels,'label'):'');
   $('body').className=pick?'pick':'';
   if(none){
     if(state==='load')$('body').innerHTML='<div class="empty"><p>Chargement de la collection…</p></div>';
     else $('body').innerHTML=T&&recs.size?`<div class="empty">${STACK}<h2>Pas encore de morceaux</h2><p>${lacking().length?'Les titres et les styles viennent de Discogs. Le BPM, lui, se mesure ici morceau par morceau.':'Ouvre un disque pour ajouter ses morceaux.'}</p>${lacking().length?'<button class="big pri" data-do="fetch">Récupérer les morceaux</button>':''}</div>`
       :`<div class="empty">${STACK}<h2>Ta collection commence ici</h2><p>Importe ta collection Discogs en une fois, ou ajoute tes disques à la main.</p>${web?'<button class="big pri" data-do="rest">Restaurer ma sauvegarde</button><button class="big" data-do="acct">Relier mon compte Discogs</button>':''}<button class="big${web?'':' pri'}" data-do="how">Importer ${web?'un export':'depuis'} Discogs</button><button class="big" data-do="add">Ajouter un disque</button>${demo?'':'<button class="big" data-do="demo">Essayer avec des exemples</button>'}</div>`;
+  }else if(!rows.length&&G()){
+    $('body').innerHTML=`<div class="empty"><h2>${active()?'Rien avec ces filtres':`Aucun ${one} trouvé`}</h2><p>${q?`Rien ne correspond à « ${esc(q)} ».`:''}</p>${active()?'<button class="big" data-do="clear">Effacer les filtres</button>':''}${q?'<button class="big" data-do="all">Chercher dans les disques</button>':''}</div>`;
   }else if(!rows.length){
     $('body').innerHTML=`<div class="empty"><h2>${active()?'Rien avec ces filtres':T?'Aucun morceau trouvé':'Pas dans ta collection'}</h2><p>${q?`Rien ne correspond à « ${esc(q)} ».`:''}${T&&lacking().length?' Certains disques n\'ont pas encore leurs morceaux.':''}</p>${active()?'<button class="big" data-do="clear">Effacer les filtres</button>':''}${q&&!T?'<button class="big" data-do="seek">Chercher sur Discogs</button>':''}</div>`;
   }else{$('body').innerHTML=cards(0,shown);hydrate($('body'))}
@@ -461,9 +517,36 @@ const crates=()=>{
   $('body').innerHTML=!L.length?(state==='load'?'<div class="empty"><p>Chargement…</p></div>':`<div class="empty">${STACK}<h2>Prépare un set ou une émission</h2><p>Une crate est une liste de morceaux de ta collection, dans l'ordre que tu veux. Elle reste enregistrée, même une fois jouée.</p><button class="big pri" data-do="crate">Créer une crate</button></div>`)
     :'<div class="crates">'+L.map(([id,c])=>`<button class="place" data-list="${esc(id)}">${spines(c.items.map(x=>[x.r,recs.get(x.r)]).filter(x=>x[1]),1)}<div><b>${esc(c.name)}</b><span class="dim">${c.date?day(c.date)+' · ':''}${c.items.length}</span></div></button>`).join('')+'</div>';
 };
+/* chiffres : recalculés depuis la collection à chaque changement */
+const stats=()=>{
+  const R=[...recs.values()],n=R.length;$('body').className='';$('sum').textContent='';
+  if(!n){$('body').innerHTML=state==='load'?'<div class="empty"><p>Chargement…</p></div>':`<div class="empty">${STACK}<h2>Pas encore de chiffres</h2><p>Ils apparaîtront dès que ta collection contiendra des disques.</p></div>`;return}
+  const f=x=>x.toLocaleString('fr-FR'),tr=R.flatMap(r=>r.tracks),now=today(),count=g=>{const m=new Map;for(const r of R)for(const [k,v] of g(r)){const c=m.get(k)||{k,v,n:0,s:{}};c.n++;const p=priceOf(r);if(p)c.s[p.c]=(c.s[p.c]||0)+p.n;m.set(k,c)}return[...m.values()]};
+  const sum=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([c,x])=>money(Math.round(x),c)).join(' + ');
+  const top=(L,k)=>L.sort((a,b)=>b.n-a.n||coll.compare(a.v,b.v)).slice(0,k);
+  const tile=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,tiles=L=>`<div class="tiles">${L.join('')}</div>`;
+  /* barres : une seule teinte, valeur écrite, toucher ouvre les disques */
+  const bars=(t,L,go,val=x=>f(x.n),size=x=>x.n)=>{if(!L.length)return'';const m=Math.max(...L.map(size));return `<h2 class="sec">${t}</h2><div class="bars">${L.map(x=>`<button data-go="${go}" data-v="${esc(x.v)}"><span class="l">${esc(x.v)}</span><span class="t"><i style="width:${m?Math.max(1.5,size(x)/m*100):0}%"></i></span><span class="n">${val(x)}</span></button>`).join('')}</div>`};
+  const one=g=>count(r=>g(r).filter(Boolean).map(v=>[keyOf(v),v]));
+  const paid=R.map(r=>[r,priceOf(r)]).filter(x=>x[1]),all={},cnt={};for(const [,p] of paid){all[p.c]=(all[p.c]||0)+p.n;cnt[p.c]=(cnt[p.c]||0)+1}
+  const main=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0],dear=[...recs].filter(([,r])=>priceOf(r)?.c===main).sort((a,b)=>priceOf(b[1]).n-priceOf(a[1]).n)[0];
+  const y=now.slice(0,4),years=one(r=>[acq(r).slice(0,4)]).sort((a,b)=>b.v.localeCompare(a.v)),noShop=R.filter(r=>!r.shop).length;
+  const bpm=tr.filter(t=>t.b).length,never=R.filter(r=>!r.last).length,most=[...recs].filter(([,r])=>r.plays).sort((a,b)=>b[1].plays-a[1].plays)[0];
+  const names=/^(various|divers|unknown artist)\b/i;
+  $('body').innerHTML=tiles([tile(f(n),n>1?'disques':'disque'),tile(f(tr.length),tr.length>1?'morceaux':'morceau'),tile(f(one(r=>[r.artist]).length),'artistes'),tile(f(one(labelsOf).length),'labels')])
+    +`<h2 class="sec">Acquisitions</h2>`+tiles([tile(f(R.filter(r=>acq(r).slice(0,4)===y).length),'en '+y),tile(f(R.filter(r=>acq(r).slice(0,7)===now.slice(0,7)).length),'ce mois-ci')])
+    +bars('Par année',years,'acq')
+    +`<h2 class="sec">Achats</h2>`+(paid.length?tiles([tile(sum(all),'dépensés au total'),tile(money(Math.round(all[main]/cnt[main]*100)/100,main),'prix moyen')])+`<p class="dim cap">${paid.length<n?`Calculé sur ${plural(paid.length,'disque')} : ${f(n-paid.length)} sur ${f(n)} n'ont pas de prix.`:'Tous tes disques ont un prix.'}</p>${dear?`<div class="tb"><button data-open="${esc(dear[0])}"><span>Le plus cher</span><span>${esc(dear[1].title)}, ${esc(dear[1].price)}</span></button></div>`:''}`:`<p class="dim cap">Aucun prix d'achat enregistré. Ouvre un disque puis touche « Prix d'achat » pour commencer.</p>`)
+    +bars("Lieux d'achat",top(one(r=>[r.shop]),5),'shop',x=>f(x.n)+(Object.keys(x.s).length?`<small>${sum(x.s)}</small>`:''))
+    +(noShop&&noShop<n?`<p class="dim cap">${plural(noShop,'disque')} sans lieu d'achat.</p>`:'')
+    +bars('Styles',top(one(r=>vals.style(r)),5),'style')+bars('Labels',top(one(labelsOf),5),'labels')+bars('Artistes',top(one(r=>names.test(r.artist)?[]:[r.artist]).filter(x=>x.n>1),5),'artists')
+    +bars('Décennies',one(r=>[dec(r)]).sort((a,b)=>coll.compare(a.v,b.v)),'dec')+bars('Formats',top(one(r=>[kind(r)]),5),'kind')
+    +`<h2 class="sec">BPM et écoutes</h2>`+tiles([tile(f(bpm),`morceaux sur ${f(tr.length)} avec BPM`),tile(f(never),never>1?'disques jamais joués':'disque jamais joué')])
+    +(most?`<div class="tb"><button data-open="${esc(most[0])}"><span>Le plus joué</span><span>${esc(most[1].title)}, ${most[1].plays} fois</span></button></div>`:'');
+};
 /* un changement de données ne redessine l'écran qu'une fois par image */
 let q1=0;const changed=()=>{if(!q1)q1=requestAnimationFrame(()=>{q1=0;render();if($('dRec').open&&cur)recs.has(cur)?sheet():$('dRec').close();if($('dCrate').open&&cl&&!dragging)lists.has(cl)?crate():$('dCrate').close()})};
-const more=()=>{if(tab==='crates'||shown>=rows.length)return;const from=shown;shown+=60;const d=document.createElement('div');d.innerHTML=cards(from,shown);const f=d.firstElementChild,last=$('body').lastElementChild;if(f&&last&&!f.matches('h2')&&f.className===last.className){last.append(...f.children);f.remove()}hydrate($('body'));hydrate(d);$('body').append(...d.children)};
+const more=()=>{if(!VIEWS.includes(tab)||shown>=rows.length)return;const from=shown;shown+=60;const d=document.createElement('div');d.innerHTML=cards(from,shown);const f=d.firstElementChild,last=$('body').lastElementChild;if(f&&last&&!f.matches('h2')&&f.className===last.className){last.append(...f.children);f.remove()}hydrate($('body'));hydrate(d);$('body').append(...d.children)};
 const io=new IntersectionObserver(e=>{if(e[0].isIntersecting&&shown<rows.length){more();io.unobserve($('end'));io.observe($('end'))}},{rootMargin:'900px'});io.observe($('end'));
 
 /* ---------- Message en bas, avec annulation ---------- */
@@ -515,17 +598,17 @@ const sheet=()=>{
   ${r.tracks.length?'<button class="big" data-a="face">Mesurer les pistes au micro</button><button class="big" data-a="bpms">Saisir les BPM du disque</button>':''}
   <button class="big" data-a="newt">Ajouter un morceau</button>
   <div class="tb"><button data-a="styles"><span>Styles</span><span>${esc(r.styles.join(', '))||'Ajouter'}</span></button><button data-a="place"><span>Rangement</span><span>${esc(r.place)||'Choisir'}</span></button><button data-a="list"><span>Crates</span><span>${esc(inLists(cur))||'Ajouter le disque'}</span></button><button data-a="tags"><span>Tags</span><span>${esc(r.tags.join(', '))||'Ajouter'}</span></button>${row('Écoutes',r.plays?`${r.plays}, la dernière le ${day(r.last)}`:'')}</div>
-  <div class="tb">${row('Label',r.label,'label')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Prix payé',r.price)}${row('Ajouté le',day(r.added))}${row('Notes',r.notes)}</div>
+  <div class="tb"><button data-a="buy"><span>Acheté le</span><span>${day(r.bought)||'Ajouter'}</span></button><button data-a="buy"><span>Lieu d'achat</span><span>${esc(r.shop)||'Ajouter'}</span></button><button data-a="buy"><span>Prix d'achat</span><span>${esc(r.price)||'Ajouter'}</span></button>${row('Ajouté à la collection',day(r.added))}</div>
+  <div class="tb">${row('Label',r.label,'label')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Notes',r.notes)}</div>
   ${/^\d+$/.test(r.rid)?`<div class="tb"><a href="https://www.discogs.com/release/${r.rid}" target="_blank" rel="noopener">${web?'Data provided by Discogs.':'Voir sur Discogs'}</a></div>`:''}
   <div class="tb"><a href="${campUrl(r)}" target="_blank" rel="noopener">Chercher sur Bandcamp</a></div>
   <button class="big del" data-a="del" style="margin-top:20px">Supprimer</button>`);
   hydrate($('dRec'));$('dRec').scrollTop=top;
 };
 const open=id=>{cur=id;sheet();if(!$('dRec').open)$('dRec').showModal();$('dRec').scrollTop=0};
-const jump=s=>{$('dRec').close();F={};pref.set('filters',F);q=s;$('q').value=s;shown=60;render();scrollTo(0,0)};
 $('dRec').onclick=e=>{
   const s=e.target.closest('[data-star]'),a=e.target.closest('[data-a]')?.dataset.a,r=recs.get(cur),id=cur;if(!r)return;
-  if(a==='artist')return jump(r.artist);if(a==='label')return jump(r.label);
+  if(a==='artist'&&r.artist||a==='label'&&r.label){$('dRec').close();F={};pref.set('filters',F);return a==='label'?openGrp('labels',labelsOf(r)[0]):openGrp('artists',r.artist)}
   if((s||a)&&blocked())return;
   if(s)patch(id,{rating:+s.dataset.star===r.rating?0:+s.dataset.star});
   const tr=e.target.closest('[data-tr]');if(tr)return openTrack(id,+tr.dataset.tr,r.tracks.map((_,i)=>[id,i]));
@@ -535,7 +618,7 @@ $('dRec').onclick=e=>{
   if(a==='list')pickList([itemOf(id)]);
   if(a==='styles')pickStyles(r.styles,v=>patch(id,{styles:v}));
   if(a==='load')load(id);if(a==='find')seek(r.artist+' '+r.title,id);
-  if(a==='edit')form(id);
+  if(a==='edit')form(id);if(a==='buy'){form(id);const b=$('f-bought');b.closest('.two').scrollIntoView({block:'center'});b.focus({preventScroll:true})}
   if(a==='del'){$('dRec').close();remove([id])}
   if(a==='photo'){if(demo)return toast('Pas de photo en mode exemple.');if(r.photo)ask({title:'Pochette',items:['Changer la photo','Retirer la photo'],done:v=>v[0]==='Retirer la photo'?(patch(id,{photo:''}),be.delPhoto(r.photo)):$('img').click(),one:true});else $('img').click()}
   if(a==='play'){if(r.last===today())return;patch(id,{plays:r.plays+1,last:today()});toast('Écoute notée',()=>patch(id,{plays:r.plays,last:r.last}))}
@@ -567,6 +650,7 @@ const pickPlace=ids=>{const now=ids.length===1?recs.get(ids[0]).place:'';
   ask({title:'Rangement',items:[...Object.keys(allPlaces()).filter(Boolean).sort(coll.compare),...(now||ids.length>1?[NOPLACE]:[])],on:now?[now]:[],add:'Étagère, caisse, sac de soirée…',done:([v])=>{const old=Object.fromEntries(ids.map(i=>[i,recs.get(i)])),c=v===NOPLACE?'':v;write(Object.fromEntries(ids.map(i=>[i,{...recs.get(i),place:c}])));if(pick)endPick();toast(`${plural(ids.length,'disque')} ${c?'dans « '+c+' »':'sans rangement'}`,()=>write(old))}})};
 const allStyles=()=>[...new Set([...recs.values()].flatMap(r=>[...r.styles,...r.tracks.flatMap(t=>t.s)]))].sort(coll.compare);
 const pickStyles=(on,done,help)=>ask({title:'Styles',items:[...new Set([...allStyles(),...on])],on,multi:true,add:'Nouveau style',help,done});
+const allShops=()=>[...new Set([...recs.values()].map(r=>r.shop).filter(Boolean))].sort(coll.compare);
 const allTags=()=>[...new Set([...recs.values()].flatMap(r=>r.tags))].sort(coll.compare);
 const pickTags=ids=>{const solo=ids.length===1;
   ask({title:'Tags',items:allTags(),on:solo?recs.get(ids[0]).tags:[],multi:true,add:'Nouveau tag (house, warm-up…)',help:solo?'':'Les tags choisis s\'ajoutent à ceux des disques.',done:v=>{if(!solo&&!v.length)return;const old=Object.fromEntries(ids.map(i=>[i,recs.get(i)]));write(Object.fromEntries(ids.map(i=>{const r=recs.get(i);return[i,{...r,tags:solo?v:[...new Set([...r.tags,...v])]}]})));if(pick)endPick();if(!solo)toast(plural(ids.length,'disque modifié'),()=>write(old))}})};
@@ -581,17 +665,19 @@ const form=(id,o={},ph=null)=>{
   ${f('artist','Artiste')}${f('title','Titre')}<p class="err" id="fErr" role="alert" hidden>Indique au moins un artiste ou un titre.</p>
   ${f('label','Label','list="lLabels"')}<div class="two">${f('cat','Référence')}${f('year','Année','inputmode="numeric" maxlength="4"')}</div>
   ${f('format','Format','list="lFormats" placeholder="LP, 12&quot;, 7&quot;…"')}<div class="two">${g('media','État du disque')}${g('sleeve','État de la pochette')}</div>
-  <div class="two">${f('place','Rangement','list="lPlaces"')}${f('price','Prix payé')}</div>
+  <div class="two">${f('bought','Acheté le','type="date"')}${f('price',"Prix d'achat",'placeholder="12,50 €" maxlength="20"')}</div>${f('shop',"Lieu d'achat",'list="lShops" maxlength="80"')}
+  ${f('place','Rangement','list="lPlaces"')}
   <label><span>Tags, séparés par des virgules</span><input id="f-tags" name="tags" value="${esc(r.tags.join(', '))}" autocomplete="off"></label>
   <label><span>Notes</span><textarea id="f-notes" name="notes">${esc(r.notes)}</textarea></label>
   <datalist id="lLabels">${[...new Set([...recs.values()].map(x=>x.label).filter(Boolean))].slice(0,400).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="lFormats"><option value="LP"><option value="2xLP"><option value='12"'><option value='10"'><option value='7"'></datalist>
+  <datalist id="lShops">${allShops().map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <datalist id="lPlaces">${Object.keys(allPlaces()).filter(Boolean).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></form>`;
   const F1=$('dForm').firstElementChild;
   F1.onsubmit=e=>{
     e.preventDefault();const v=Object.fromEntries([...new FormData(F1)].map(([k,x])=>[k,x.trim()]));
     if(!v.artist&&!v.title){$('fErr').hidden=false;$('f-artist').focus();return}
-    v.year=+(/\d{4}/.exec(v.year)?.[0]||0);v.tags=[...new Set(v.tags.split(',').map(x=>x.trim()).filter(Boolean))];
+    v.year=+(/\d{4}/.exec(v.year)?.[0]||0);v.price=normPrice(v.price);if(!DAY.test(v.bought))v.bought='';v.tags=[...new Set(v.tags.split(',').map(x=>x.trim()).filter(Boolean))];
     const old=id&&recs.get(id),n=make({...(old||r),...v});if(!n.added)n.added=today();
     const key=id||uid(),twin=!id&&[...recs.values()].some(x=>same(x)===same(n));
     editing=null;$('dForm').close();write({[key]:n});if(!id)keepSnap(key,ph);
@@ -605,18 +691,18 @@ $('dForm').addEventListener('close',()=>editing=null);
 const zi=z=>z==='Sans BPM'?999:z==='175 et plus'?175:z==='Moins de 90'?0:parseInt(z);
 const filters=()=>{
   const all=base(),d=$('dFilter'),top=d.scrollTop;
-  const grp=SHOW[tab].map(k=>{const l=GROUPS[k];
+  const sect=SHOW[K()==='tracks'?'tracks':'have'].map(k=>{const l=GROUPS[k];
     const n={};for(const [,r,t] of query(all,{...F,[k]:[]}))for(const v of vals[k](r,t))n[v]=(n[v]||0)+1;for(const v of F[k]||[])n[v]??=0;
     const v=Object.keys(n).sort((a,b)=>k==='grade'?(GRADES.findIndex(g=>short(g)===a)+99)%99-(GRADES.findIndex(g=>short(g)===b)+99)%99:k==='bpm'?zi(a)-zi(b):['kind','tag','style'].includes(k)?n[b]-n[a]:coll.compare(a,b));
     return v.length?`<h3>${l}</h3><div class="opts">${v.map(x=>`<button class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${!!F[k]?.includes(x)}"><span>${esc(x)}</span><small>${n[x]}</small></button>`).join('')}</div>`:''}).join('');
-  const c=query(all).length;
-  d.innerHTML=`<div class="hd"><button data-do="clear"${active()?'':' hidden'}>Effacer</button>${active()?'':'<span></span>'}<h2>Trier et filtrer</h2><button data-close>OK</button></div><h3>Trier par</h3><div class="opts">${Object.entries(SORTS[tab]).map(([k,l])=>`<button class="chip" data-s="${k}" aria-pressed="${sorts[tab]===k}">${l}</button>`).join('')}</div>${grp}<div class="foot"><button class="big pri" data-close>${c?`Voir ${plural(c,tab==='tracks'?'morceau':'disque')}`:'Aucun résultat'}</button></div>`;
+  const c=G()?groups(query(all)).length:query(all).length;
+  d.innerHTML=`<div class="hd"><button data-do="clear"${active()?'':' hidden'}>Effacer</button>${active()?'':'<span></span>'}<h2>Trier et filtrer</h2><button data-close>OK</button></div>${grp?.k==='labels'?'':`<h3>Trier par</h3><div class="opts">${Object.entries(SORTS[K()]).map(([k,l])=>`<button class="chip" data-s="${k}" aria-pressed="${sorts[K()]===k}">${l}${K()==='have'&&sorts.have===k?`<small aria-label="${sorts.rev?'ordre inversé':'ordre normal'}">${sorts.rev?'↑':'↓'}</small>`:''}</button>`).join('')}</div>${K()==='have'?'<p class="dim" style="font-size:15px;margin:-10px 0 16px">Touche le tri choisi une seconde fois pour inverser l\'ordre.</p>':''}`}${sect}<div class="foot"><button class="big pri" data-close>${c?`Voir ${plural(c,tab==='tracks'?'morceau':G()?(tab==='labels'?'label':'artiste'):'disque')}`:'Aucun résultat'}</button></div>`;
   d.scrollTop=top;
 };
 const setF=(k,v)=>{const a=F[k]||[];F={...F,[k]:a.includes(v)?a.filter(x=>x!==v):[...a,v]};pref.set('filters',F);shown=60;render()};
 const clearF=()=>{F={};pref.set('filters',F);shown=60;render()};
 $('filter').onclick=()=>{filters();$('dFilter').showModal()};
-$('dFilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){sorts[tab]=b.dataset.s;pref.set('sorts',sorts);shown=60;render()}else if(b.dataset.k)setF(b.dataset.k,b.dataset.v);else if(b.dataset.do)clearF();else return;filters()};
+$('dFilter').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){const k=K();if(k==='have')sorts.rev=sorts.have===b.dataset.s&&!sorts.rev;sorts[k]=b.dataset.s;pref.set('sorts',sorts);shown=60;render()}else if(b.dataset.k)setF(b.dataset.k,b.dataset.v);else if(b.dataset.do)clearF();else return;filters()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b)setF(b.dataset.k,b.dataset.v)};
 $('q').oninput=()=>{q=$('q').value.trim();shown=60;render()};
 $('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur()};
@@ -631,7 +717,7 @@ const parse=t=>{
     else if(x==='\n'||x==='\r'){if(x==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';if(row.some(Boolean))out.push(row);row=[]}else c+=x}
   row.push(c);if(row.some(Boolean))out.push(row);return out;
 };
-const HEAD=['Catalog#','Artist','Title','Label','Format','Rating','Released','release_id','CollectionFolder','Date Added','Collection Media Condition','Collection Sleeve Condition','Collection Notes','Tags','Price','Plays','Last Played','Country','Styles','Tracks','App ID'];
+const HEAD=['Catalog#','Artist','Title','Label','Format','Rating','Released','release_id','CollectionFolder','Date Added','Collection Media Condition','Collection Sleeve Condition','Collection Notes','Tags','Price','Plays','Last Played','Country','Styles','Tracks','Purchase Date','Purchase Place','App ID'];
 const clean=s=>s.replace(/ \(\d+\)(?=$|,| [&/+])/g,'').trim();
 /* Discogs répète le label quand il y a plusieurs références */
 const uniq=s=>[...new Set(s.split(', '))].join(', ');
@@ -644,11 +730,11 @@ const read=t=>{
     return{id:g('App ID').replace(/[^\w-]/g,''),r:make({artist:clean(g('Artist')),title:g('Title'),label:uniq(clean(g('Label'))),cat:uniq(g('Catalog#')),format:g('Format'),rating:Math.min(5,+g('Rating')||0),year:+(/^\d{4}/.exec(g('Released'))?.[0]||0),rid:g('release_id').replace(/\D/g,''),
       place:/^(uncategorized|all|non classé)$/i.test(fo)?'':fo,added:/^\d{4}-\d\d-\d\d/.exec(g('Date Added'))?.[0]||'',media:g('Collection Media Condition'),sleeve:g('Collection Sleeve Condition'),
       notes:[g('Collection Notes'),...extra.filter(([,i])=>(l[i]||'').trim()).map(([x,i])=>x.replace(/^Collection /,'')+' : '+l[i].trim())].filter(Boolean).join('\n'),
-      tags:g('Tags').split(',').map(x=>x.trim()).filter(Boolean),price:g('Price'),plays:+g('Plays')||0,last:/^\d{4}-\d\d-\d\d/.exec(g('Last Played'))?.[0]||'',country:g('Country'),styles:g('Styles').split(',').map(x=>x.trim()).filter(Boolean),tracks:js(g('Tracks')),got:g('Tracks').length>2})}}).filter(x=>x.r.artist||x.r.title);
+      tags:g('Tags').split(',').map(x=>x.trim()).filter(Boolean),price:g('Price'),bought:DAY.test(g('Purchase Date'))?g('Purchase Date'):'',shop:g('Purchase Place'),plays:+g('Plays')||0,last:/^\d{4}-\d\d-\d\d/.exec(g('Last Played'))?.[0]||'',country:g('Country'),styles:g('Styles').split(',').map(x=>x.trim()).filter(Boolean),tracks:js(g('Tracks')),got:g('Tracks').length>2})}}).filter(x=>x.r.artist||x.r.title);
 };
 /* mise à jour : les nouveaux disques s'ajoutent, les champs vides se complètent, rien n'est effacé ni remplacé ;
    deux exemplaires restent deux exemplaires */
-const FILL=['label','cat','format','year','media','sleeve','notes','place','rid','added','rating','country'];
+const FILL=['label','cat','format','year','media','sleeve','notes','place','rid','added','rating','country','price','bought','shop'];
 const importCsv=t=>{const L=read(t);L?importRows(L):toast("Ce fichier n'est pas un export Discogs : colonnes Artist et Title absentes.")};
 const importRows=L=>{
   if(!L.length)return toast('Le fichier est vide.');
@@ -662,7 +748,7 @@ const importRows=L=>{
     const key=id&&!ch[id]?id:uid()+fresh.length;ch[key]=r;fresh.push(key);
   }
   const gone=own?[]:Object.values(pool).flat().filter(id=>recs.get(id).rid);
-  tab='have';q='';$('q').value='';F={};pref.set('filters',F);pick=null;shown=60;
+  tab='have';grp=null;q='';$('q').value='';F={};pref.set('filters',F);pick=null;shown=60;
   if(fresh.length||more)write(ch);else changed();
   const undo=()=>write({...Object.fromEntries(fresh.map(i=>[i,null])),...back});
   if(!old&&!gone.length)return toast(plural(fresh.length,'disque importé'),undo);
@@ -685,7 +771,7 @@ const unzip=async buf=>{
 $('csv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('dMore').close();after0='';try{const b=await f.arrayBuffer(),h=new Uint8Array(b).find(x=>x>32&&x<127);if(h===123)return restore(new TextDecoder().decode(b));const z=b.byteLength>3&&new DataView(b).getUint32(0,true)===0x04034b50;importCsv(z?await unzip(b):new TextDecoder().decode(b))}catch{toast("Le fichier n'a pas pu être lu.")}};
 const exportCsv=async()=>{
   const c=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const t='\uFEFF'+[HEAD,...[...recs].map(([id,r])=>[r.cat,r.artist,r.title,r.label,r.format,r.rating||'',r.year||'',r.rid,r.place||'Uncategorized',r.added,r.media,r.sleeve,r.notes,r.tags.join(', '),r.price,r.plays||'',r.last,r.country,r.styles.join(', '),r.tracks.length?JSON.stringify(r.tracks):'',id])].map(l=>l.map(c).join(',')).join('\r\n');
+  const t='\uFEFF'+[HEAD,...[...recs].map(([id,r])=>[r.cat,r.artist,r.title,r.label,r.format,r.rating||'',r.year||'',r.rid,r.place||'Uncategorized',r.added,r.media,r.sleeve,r.notes,r.tags.join(', '),r.price,r.plays||'',r.last,r.country,r.styles.join(', '),r.tracks.length?JSON.stringify(r.tracks):'',r.bought,r.shop,id])].map(l=>l.map(c).join(',')).join('\r\n');
   try{await be.save('idigger-'+today()+'.csv',t)}catch{toast("L'export n'a pas été enregistré.")}
 };
 /* sauvegarde complète : disques, morceaux, BPM, crates ; sans les photos ni le jeton Discogs */
@@ -693,18 +779,40 @@ const backup=async()=>{
   const recs2={},lists2={};for(const [id,r] of recs)recs2[id]={...r,photo:''};for(const [id,l] of lists)lists2[id]=l;
   try{await be.save('idigger-'+today()+'.json',JSON.stringify({app:'mes-vinyles',v:1,at:new Date().toISOString(),recs:recs2,lists:lists2}))}catch{toast("La sauvegarde n'a pas été enregistrée.")}
 };
+/* achats : {type:'achats',items:[{rid,date,place,price,cur,sure,why}]}. On ne complète que les champs vides, après relecture */
+let deal=null;
+const deals=o=>{
+  if(demo||!recs.size)return toast("Il faut d'abord ta collection dans l'app.");
+  const pool={};for(const [id,r] of recs)if(r.rid)(pool[r.rid]??=[]).push(id);
+  let lost=0,done=0;deal=[];
+  for(const x of Array.isArray(o.items)?o.items:[]){
+    const L=pool[x?.rid];if(!L){lost++;continue}const id=L.length>1?L.shift():L[0],r=recs.get(id),add={};
+    if(!r.bought&&DAY.test(x.date||''))add.bought=x.date;
+    if(!r.shop&&typeof x.place==='string'&&x.place.trim())add.shop=x.place.trim().slice(0,80);
+    if(!r.price&&typeof x.price==='number'&&x.price>=0){try{add.price=plain(money(x.price,x.cur||'EUR'))}catch{}}
+    Object.keys(add).length?deal.push({id,add,on:x.sure===true,sure:x.sure===true,why:String(x.why||'')}):done++;
+  }
+  if(!deal.length)return toast(done?'Ces achats sont déjà dans ta collection.':'Aucun achat à reprendre dans ce fichier.');
+  const unsure=deal.filter(x=>!x.sure).length;
+  const row=(x,i)=>{const r=recs.get(x.id);return `<button class="buy" data-i="${i}" aria-pressed="${x.on}"><b>${esc(r.title)}</b><span>${esc(r.artist)}</span><span class="v">${esc([day(x.add.bought),x.add.shop,x.add.price].filter(Boolean).join(' · '))}</span>${x.why?`<small${x.sure?'':' class="warn"'}>${x.sure?'':'À vérifier : '}${esc(x.why)}</small>`:''}</button>`};
+  $('dMore').innerHTML=`<div class="hd"><button data-close>Annuler</button><h2>Achats à reprendre</h2><span></span></div><p class="dim" style="font-size:15px;margin-bottom:10px">Touche une ligne pour la cocher ou la décocher. Seuls les champs vides seront complétés.${unsure?` ${plural(unsure,'ligne')} à vérifier, décochée${unsure>1?'s':''}.`:''}${lost?` ${plural(lost,'achat')} sans disque dans ta collection.`:''}${done?` ${plural(done,'achat')} déjà enregistré${done>1?'s':''}.`:''}</p>
+  ${deal.map((x,i)=>[x,i]).sort((a,b)=>b[0].sure-a[0].sure).map(([x,i])=>row(x,i)).join('')}<div class="foot"><button class="big pri" data-m="deal"></button></div>`;
+  dealN();if(!$('dMore').open)$('dMore').showModal();$('dMore').scrollTop=0;
+};
+const dealN=()=>{const n=deal.filter(x=>x.on).length,b=$('dMore').querySelector('[data-m=deal]');b.disabled=!n;b.textContent=n?`Compléter ${plural(n,'disque')}`:'Aucune ligne cochée'};
+const dealGo=()=>{const L=deal.filter(x=>x.on&&recs.has(x.id)),old={},ch={};for(const x of L){old[x.id]=recs.get(x.id);ch[x.id]={...recs.get(x.id),...x.add}}deal=null;$('dMore').close();write(ch);toast(plural(L.length,'disque complété'),()=>write(old))};
 const restore=t=>{
-  let o;try{o=JSON.parse(t)}catch{}if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde d'iDigger.");
+  let o;try{o=JSON.parse(t)}catch{}if(o?.type==='achats')return deals(o);if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde d'iDigger.");
   if(demo){demo=false;recs.clear();lists.clear();be.resume?.()}
   const ch={},back={},ok=id=>/^[\w~-]{1,60}$/.test(id);let n=0,m=0;
   for(const id in o.recs)if(ok(id)&&!isList(id)&&o.recs[id]){ch[id]=make({...o.recs[id],photo:recs.get(id)?.photo||''});back[id]=recs.get(id)||null;n++}
   for(const id in o.lists||{})if(ok(id)&&isList(id)&&o.lists[id]){ch[id]=mkList(o.lists[id]);back[id]=lists.get(id)||null;m++}
   if(!n&&!m)return toast('Cette sauvegarde est vide.');
-  tab='have';q='';$('q').value='';F={};pref.set('filters',F);pick=null;shown=60;write(ch);toast(plural(n,'disque')+(m?' et '+plural(m,'crate'):'')+(n+m>1?' restaurés':' restauré'),()=>write(back));
+  tab='have';grp=null;q='';$('q').value='';F={};pref.set('filters',F);pick=null;shown=60;write(ch);toast(plural(n,'disque')+(m?' et '+plural(m,'crate'):'')+(n+m>1?' restaurés':' restauré'),()=>write(back));
 };
 const how=()=>{$('dMore').innerHTML=`<div class="hd"><button data-close>Fermer</button><h2>${recs.size&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</h2><span></span></div><ol><li>Sur le site discogs.com (pas dans l'app), ouvre ta collection, puis l'option d'export dans ses réglages.</li><li>Choisis « Collection » et demande l'export. Discogs te prévient quand le fichier est prêt.</li><li>Télécharge le fichier et choisis-le ici, en .zip ou en .csv.</li></ol><p class="dim">Tes dossiers Discogs deviennent des rangements. Le fichier ne contient pas les morceaux : ils se récupèrent ensuite dans l'onglet Morceaux. Tu peux refaire l'export quand tu veux : les nouveaux disques s'ajoutent, et tes BPM, styles et crates restent en place.</p><button class="big pri" data-m="csv" style="margin:16px 0 8px">Choisir le fichier</button>`;if(!$('dMore').open)$('dMore').showModal()};
-const menu=()=>{const have=recs.size>0;$('dMore').innerHTML=`<div class="hd"><span></span><h2>Options</h2><button data-close>OK</button></div><div class="tb menu" style="margin:0 0 8px;background:#242428">${have&&tab!=='crates'?`<button data-m="pick">Choisir plusieurs ${tab==='tracks'?'morceaux':'disques'}</button>`:''}${web?`<button data-m="acct">${tok()?'Compte Discogs : '+esc(pref.get('user','')):'Relier mon compte Discogs'}</button>${tok()?'<button data-m="sync">Mettre à jour depuis Discogs</button>':''}`:''}<button data-m="how">${web?'Importer un export Discogs':have&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</button>${have&&!demo?'<button data-m="bak">Sauvegarder tout</button>':''}<button data-m="rest">Restaurer une sauvegarde</button>${have&&!demo?'<button data-m="out">Exporter en CSV</button>':''}</div><p class="dim" style="font-size:15px;padding:0 4px 8px">${self.claude?.use?'Ta collection est enregistrée dans ton compte Claude, visible par toi seul.':'Ta collection est enregistrée sur ce téléphone seulement : fais une sauvegarde de temps en temps.'} « Sauvegarder tout » garde les disques, les BPM et les crates, sans les photos.${web?"<br><br>This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.":''}</p>`;$('dMore').showModal()};
-$('dMore').onclick=e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(m==='pick'){$('dMore').close();only=null;pick=new Set;render()}if(m==='gone'){$('dMore').close();tab='have';pick=new Set(after.gone);only=new Set(after.gone);render()}if(m==='undo'){$('dMore').close();after.undo();toast('Mise à jour annulée')}if(m==='how')how();if(m==='bulk'){$('dMore').close();bulk()}if(m==='csv'&&!blocked())$('csv').click();if(m==='out')$('dMore').close(),exportCsv();if(m==='bak')$('dMore').close(),backup();if(m==='rest'&&!blocked())$('csv').click();if(m==='acct')acct();if(m==='tok')link1();if(m==='untok'){pref.set('token','');pref.set('user','');pref.set('covers',null);$('dMore').close();changed();toast('Compte Discogs retiré de ce téléphone')}if(m==='sync'&&!blocked()){$('dMore').close();syncAll()}};
+const menu=()=>{const have=recs.size>0;$('dMore').innerHTML=`<div class="hd"><span></span><h2>Options</h2><button data-close>OK</button></div><div class="tb menu" style="margin:0 0 8px;background:#242428">${have&&tab!=='crates'&&!G()?`<button data-m="pick">Choisir plusieurs ${tab==='tracks'?'morceaux':'disques'}</button>`:''}${web?`<button data-m="acct">${tok()?'Compte Discogs : '+esc(pref.get('user','')):'Relier mon compte Discogs'}</button>${tok()?'<button data-m="sync">Mettre à jour depuis Discogs</button>':''}`:''}<button data-m="how">${web?'Importer un export Discogs':have&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</button>${have&&!demo?'<button data-m="bak">Sauvegarder tout</button>':''}<button data-m="rest">Restaurer une sauvegarde</button>${have&&!demo?'<button data-m="buys">Importer mes achats</button>':''}${have&&!demo?'<button data-m="out">Exporter en CSV</button>':''}</div><p class="dim" style="font-size:15px;padding:0 4px 8px">${self.claude?.use?'Ta collection est enregistrée dans ton compte Claude, visible par toi seul.':'Ta collection est enregistrée sur ce téléphone seulement : fais une sauvegarde de temps en temps.'} « Sauvegarder tout » garde les disques, les BPM et les crates, sans les photos.${web?"<br><br>This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.":''}</p>`;$('dMore').showModal()};
+$('dMore').onclick=e=>{const l=e.target.closest('.buy');if(l&&deal){const x=deal[l.dataset.i];x.on=!x.on;l.setAttribute('aria-pressed',x.on);return dealN()}const m=e.target.closest('[data-m]')?.dataset.m;if(m==='pick'){$('dMore').close();only=null;pick=new Set;render()}if(m==='gone'){$('dMore').close();tab='have';grp=null;pick=new Set(after.gone);only=new Set(after.gone);render()}if(m==='undo'){$('dMore').close();after.undo();toast('Mise à jour annulée')}if(m==='how')how();if(m==='bulk'){$('dMore').close();bulk()}if(m==='csv'&&!blocked())$('csv').click();if(m==='out')$('dMore').close(),exportCsv();if(m==='bak')$('dMore').close(),backup();if(m==='deal'&&!blocked())return dealGo();if((m==='rest'||m==='buys')&&!blocked())$('csv').click();if(m==='acct')acct();if(m==='tok')link1();if(m==='untok'){pref.set('token','');pref.set('user','');pref.set('covers',null);$('dMore').close();changed();toast('Compte Discogs retiré de ce téléphone')}if(m==='sync'&&!blocked()){$('dMore').close();syncAll()}};
 
 /* ---------- Crates : listes ordonnées, façon playlists ----------
    élément : r disque, k morceau (vide : disque entier), n libellé gardé si le disque quitte la collection */
@@ -1236,8 +1344,12 @@ $('dFace').addEventListener('click',e=>{
 /* ---------- Boutons ---------- */
 const play=(id,i)=>openTrack(id,i,rows.map(x=>[x[0].slice(0,x[0].lastIndexOf(':')),x[3]]));
 const endPick=()=>{pick=null;goal=null;only=null;render()};
-const go=t=>{pick=null;goal=null;only=null;tab=t;shown=60;q='';$('q').value='';render();scrollTo(0,0)};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t!==tab){F={};pref.set('filters',F)}go(b.dataset.t)};
+const go=t=>{if(t==='coll')t=by;pick=null;goal=null;only=null;grp=null;tab=t;if(VIEWS.includes(t)){by=t;pref.set('by',t)}shown=60;q='';$('q').value='';render();scrollTo(0,0)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+$('by').onclick=e=>{const b=e.target.closest('button');if(!b)return;if((b.dataset.t==='tracks')!==(tab==='tracks')){F={};pref.set('filters',F)}const keep=q&&!grp&&!G()&&['have','tracks'].includes(b.dataset.t)?q:'';go(b.dataset.t);if(keep){q=$('q').value=keep;render()}};
+/* ouvre un artiste ou un label, et revient à la liste au même endroit */
+const openGrp=(k,name,from)=>{back=from||{y:0,shown:60,q:''};tab=k;grp={k,id:keyOf(name),name};pick=null;goal=null;only=null;shown=60;q='';$('q').value='';render();scrollTo(0,0)};
+$('back').onclick=()=>{const b=back;grp=null;shown=b.shown;q=$('q').value=b.q||'';render();scrollTo(0,b.y)};
 $('add').onclick=()=>{if(!blocked())tab==='crates'?newList():seek()};
 $('more').onclick=()=>pick?endPick():menu();
 $('view').onclick=()=>{view=view==='grid'?'list':'grid';pref.set('view',view);render()};
@@ -1251,9 +1363,12 @@ $('notes').onclick=e=>{if(e.target.id==='undemo'){demo=false;recs.clear();lists.
 $('body').onclick=e=>{
   const i=e.target.closest('[data-id]'),d=e.target.closest('[data-do]')?.dataset.do;
   const l=e.target.closest('[data-list]');if(l)return openCrate(l.dataset.list);
+  const o=e.target.closest('[data-open]');if(o)return open(o.dataset.open);
+  const s=e.target.closest('[data-go]');if(s){const k=s.dataset.go,v=s.dataset.v;F={};if(k==='labels'||k==='artists'){pref.set('filters',F);by=k;pref.set('by',k);openGrp(k,v)}else{F={[k]:[v]};pref.set('filters',F);go('have')}return}
+  const g=e.target.closest('[data-g]');if(g){const x=rows.find(x=>x[0]===g.dataset.g);if(x)openGrp(tab,x[1],{y:scrollY,shown,q});return}
   if(i?.dataset.i){const k=i.dataset.id+':'+i.dataset.i;if(pick){pick.has(k)?pick.delete(k):pick.add(k);i.setAttribute('aria-pressed',pick.has(k));bar()}else play(i.dataset.id,+i.dataset.i)}
   else if(i){const id=i.dataset.id;if(pick){pick.has(id)?pick.delete(id):pick.add(id);i.setAttribute('aria-pressed',pick.has(id));bar()}else open(id)}
-  if(d==='how')how();if(d==='rest'&&!blocked())$('csv').click();if(d==='acct')acct();if(d==='fetch')askBulk();if(d==='crate'&&!blocked())newList();if(d==='seek'&&!blocked())seek(q);if(d==='demo')startDemo();if(d==='clear')clearF();
+  if(d==='how')how();if(d==='rest'&&!blocked())$('csv').click();if(d==='acct')acct();if(d==='fetch')askBulk();if(d==='crate'&&!blocked())newList();if(d==='seek'&&!blocked())seek(q);if(d==='demo')startDemo();if(d==='clear')clearF();if(d==='all'){const v=q;go('have');q=$('q').value=v;render()}
   if(d==='add'&&!blocked())seek();
 };
 const boot=again=>{if(again){changed();return be.resume?.()}be=self.claude?.use?cloud():local();render();be.start();freshCovers()};
@@ -1262,7 +1377,7 @@ if(web)document.addEventListener('visibilitychange',()=>{if(!document.hidden)fre
 const hot=self.claude?.hot;
 hot?.snapshot?.(()=>({tab,q,ed:editing,v:editing?Object.fromEntries(new FormData($('dForm').querySelector('form'))):null}));
 const begin=s=>{
-  if(s?.tab){tab=s.tab;q=s.q||'';$('q').value=q}
+  if(s?.tab&&[...VIEWS,'crates','stats'].includes(s.tab)){tab=s.tab;q=s.q||'';$('q').value=q}
   boot();if(!s?.ed)return;
   const wait=setInterval(()=>{if(state==='load')return;clearInterval(wait);if(s.ed!=='new'&&!recs.has(s.ed))return;form(s.ed==='new'?null:s.ed);for(const k in s.v)if($('f-'+k))$('f-'+k).value=s.v[k]},200);
 };
