@@ -127,7 +127,7 @@ nav button{width:88px;height:54px;border-radius:29px;font-size:13px;font-weight:
 nav [aria-current=page]{background:var(--blue)}
 #add{width:62px;height:62px;display:grid;place-items:center}
 #pickbar{padding:4px 8px;display:flex}
-#pickbar button{min-width:52px;height:54px;padding:0 9px;font-size:14px;white-space:nowrap;font-weight:600;color:var(--link);text-align:center}
+#pickbar{max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}#pickbar button{flex:none;min-width:46px;height:54px;padding:0 7px;font-size:14px;white-space:nowrap;font-weight:600;color:var(--link);text-align:center}
 #pickbar button:disabled{color:#6b6b70}#pickbar .del:not(:disabled){color:var(--red)}
 
 #dBac{overflow:hidden;padding-bottom:calc(var(--bot) + 4px);max-width:640px;background:#0b0b0c}
@@ -251,6 +251,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
 <symbol id="s-more" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></symbol>
 <symbol id="s-grip" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></symbol>
 <symbol id="s-edit" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19zM14 6.500l3.500 3.500"/></symbol>
+<symbol id="s-bin" viewBox="0 0 24 24"><path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l.8 12.500h9.400L17.500 7M10 10.500v5.500M14 10.500v5.500"/></symbol>
 <symbol id="s-cam" viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13.200" r="3.300"/></symbol>
 <symbol id="s-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol>
 <symbol id="s-star" viewBox="0 0 24 24"><path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.900-5.200 2.900 1-5.900L3.500 9.700l5.900-.8Z"/></symbol>
@@ -287,7 +288,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
     <button data-t="stats"><svg class="i"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Chiffres</button>
       </nav>
   <button id="add" aria-label="Ajouter"><svg class="i" style="width:28px;height:28px"><use href="#s-plus"/></svg></button>
-  <div id="pickbar" hidden><button id="pAll">Tout</button><button id="pPlace">Rangement</button><button id="pTag">Tag</button><button id="pList">Crate</button><button id="pDel" class="del">Supprimer</button></div>
+  <div id="pickbar" hidden><button id="pAll">Tout</button><button id="pBac">Bac</button><button id="pPlace">Rangement</button><button id="pTag">Tag</button><button id="pList">Crate</button><button id="pDel" class="del" aria-label="Supprimer"><svg class="i"><use href="#s-bin"/></svg></button></div>
 </div>
 
 <dialog id="dRec" class="full" aria-label="Fiche du disque"></dialog>
@@ -363,7 +364,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='29 déc. 2026, 5';
+const web=!self.claude?.use,VER='29 déc. 2026, 6';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -555,7 +556,7 @@ const notes=()=>{
 };
 const spines=(list,big)=>{let x=0,s='';for(const [,r] of list.slice(0,70)){const w=(3+hash(r.title)%4)*(big?2.5:1),[a,b]=tint(r),y=4+hash(r.artist+r.title)%7;s+=`<path d="M${x} ${y}h${w}V74h-${w}z" fill="${a}"/><path d="M${x} ${y+14}h${w}v${8+hash(r.title)%20}h-${w}z" fill="${b}"/>`;x+=w+.6}return `<svg class="spines" viewBox="0 0 ${Math.max(x,340)} 74" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${s}</svg>`};
 const allPlaces=()=>{const m={};for(const e of recs)(m[e[1].place]??=[]).push(e);return m};
-const bar=()=>{if(!pick)return;$('h1').textContent=plural(pick.size,'choisi');const T=tab==='tracks';for(const b of ['pPlace','pTag','pDel']){$(b).hidden=T;$(b).disabled=!pick.size}$('pList').disabled=!pick.size;$('pList').textContent=goal&&lists.has(goal)?'Ajouter à la crate':T?'Ajouter à une crate':'Crate'};
+const bar=()=>{if(!pick)return;$('h1').textContent=plural(pick.size,'choisi');const T=tab==='tracks',B=goalBin();for(const b of ['pBac','pPlace','pTag','pDel']){$(b).hidden=T||!!B&&b!=='pBac';$(b).disabled=!pick.size}$('pBac').textContent=B?`Ajouter à « ${B.n.length>18?B.n.slice(0,17).trim()+'…':B.n} »`:'Bac';$('pList').hidden=!!B;$('pList').disabled=!pick.size;$('pList').textContent=goal&&lists.has(goal)?'Ajouter à la crate':T?'Ajouter à une crate':'Crate'};
 const render=()=>{draw();setLead(lead)};
 const draw=()=>{
   learn();if(sorts.have==='value'&&!hasVals())sorts.have='artist';
@@ -707,7 +708,7 @@ $('dRec').onclick=e=>{
   if(a==='edit')form(id);if(a==='buy'){form(id);const b=$('f-bought');b.closest('.two').scrollIntoView({block:'center'});b.focus({preventScroll:true})}
   if(a==='del'){$('dRec').close();remove([id])}
   if(a==='photo'){if(demo)return toast('Pas de photo en mode exemple.');if(r.photo)ask({title:'Pochette',items:['Changer la photo','Retirer la photo'],done:v=>v[0]==='Retirer la photo'?(patch(id,{photo:''}),be.delPhoto(r.photo)):$('img').click(),one:true});else $('img').click()}
-  if(a==='bin')pickBin(id);if(a==='place')pickPlace([id]);if(a==='tags')pickTags([id]);
+  if(a==='bin')pickBin([id]);if(a==='place')pickPlace([id]);if(a==='tags')pickTags([id]);
 };
 const loadImg=async f=>{const url=URL.createObjectURL(f),im=new Image();im.src=url;try{await im.decode()}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}return im};
 const jpeg=(im,max,square)=>{const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),k=Math.min(1,max/(square?s:Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round((square?s:w)*k);c.height=Math.round((square?s:h)*k);
@@ -773,11 +774,19 @@ const inBin=()=>bins.find(b=>b.id===bin)?.L||[];
 /* choisir le bac d'un disque ; un nom nouveau crée le bac */
 const AUTO='Automatique, selon ses styles';
 const newBin=(n,s=[])=>({id:'b'+uid().replace(/[^\w-]/g,''),n,s});
-const pickBin=id=>{const r=recs.get(id),now=cfg.find(b=>b.id===binOf(r));
-  ask({title:'Bac',items:[...cfg.map(b=>b.n),...(r.bin&&cfg.some(b=>b.id===r.bin)?[AUTO]:[])],on:[now.n],add:'Nouveau bac…',help:"Ton choix passe avant la règle automatique.",done:([v])=>{
-    if(v===AUTO){patch(id,{bin:''});return toast(`Rangé dans « ${cfg.find(b=>b.id===autoBin(r)).n} »`,()=>patch(id,{bin:r.bin}))}
-    let b=binNamed(v),old=null;if(b&&b.id===now.id&&!r.bin)return;if(!b){b=newBin(v.slice(0,40));old=setCfg([...cfg,b])}
-    patch(id,{bin:b.id});toast(`Rangé dans « ${b.n} »${b.off?', qui est masqué':''}`,()=>{patch(id,{bin:r.bin});if(old)setCfg(old)})}})};
+/* bid vide : retour à la règle automatique. old : anciens bacs, si on vient d'en créer un */
+const toBin=(ids,bid,old)=>{
+  const was=Object.fromEntries(ids.map(i=>[i,recs.get(i).bin])),put=f=>write(Object.fromEntries(ids.filter(i=>recs.has(i)).map(i=>[i,{...recs.get(i),bin:f(i)}])));
+  put(()=>bid);const n=ids.length,b=cfg.find(b=>b.id===(bid||n===1&&binOf(recs.get(ids[0]))));
+  toast(b?`${n>1?plural(n,'disque')+' rangés':'Rangé'} dans « ${b.n} »${b.off?', qui est masqué':''}`:`${plural(n,'disque')} rangés selon leurs styles`,()=>{put(i=>was[i]);if(old)setCfg(old)});
+};
+const pickBin=ids=>{const now=new Set(ids.map(i=>binOf(recs.get(i)))),same=now.size===1?cfg.find(b=>now.has(b.id)):null,hand=ids.some(i=>cfg.some(b=>b.id===recs.get(i).bin));
+  ask({title:ids.length>1?'Bac pour '+plural(ids.length,'disque'):'Bac',items:[...cfg.map(b=>b.n),...(hand?[AUTO]:[])],on:same?[same.n]:[],add:'Nouveau bac…',help:"Ton choix passe avant la règle automatique.",done:([v])=>{
+    let b=null,old=null;if(v!==AUTO){b=binNamed(v);if(b&&b===same&&!hand)return;if(!b){b=newBin(v.slice(0,40));old=setCfg([...cfg,b])}}
+    if(pick)endPick();toBin(ids,b?b.id:'',old)}})};
+/* remplir un bac : on choisit les disques dans Collection, goal retient le bac */
+const goalBin=()=>goal?.startsWith('bin:')?cfg.find(b=>b.id===goal.slice(4)):null;
+const fillBin=id=>{if(blocked())return;if($('dBac').open)$('dBac').close();if($('dBins').open)$('dBins').close();F={};pref.set('filters',F);go('have');goal='bin:'+id;pick=new Set;render()};
 const binDraw=()=>{
   const L=inBin(),pit=$('pit');if(!pit||!L.length||!pit.clientWidth)return;const W=pit.clientWidth,H=pit.clientHeight-46,S=Math.min(W*.76,H/1.3,460),gap=Math.max(9,Math.min(36,(H-S+12)/7.2))+S*.045,at=Math.max(0,Math.min(L.length-1,Math.round(pos))),keep=new Set;
   for(let i=Math.max(0,Math.floor(pos)-1);i<=Math.min(L.length-1,Math.floor(pos)+6);i++){
@@ -800,8 +809,8 @@ const binSig=()=>JSON.stringify(cfg)+bins.map(b=>b.L.length)+bin+'|'+(covNow?.at
 const drawBac=()=>{
   if(!bins.some(b=>b.id===bin))bin=(bins.find(b=>b.L.length)||bins[0]).id;const L=inBin(),me=bins.find(b=>b.id===bin).n,top=$('bins')?.scrollLeft||0;pool2.clear();pos=aim=Math.max(0,Math.min(L.length-1,Math.round(aim)));sigB=binSig();
   const C=binCount(),hid=cfg.filter(b=>b.off).reduce((n,b)=>n+C[b.id],0);
-  $('dBac').innerHTML=`<div class="hd"><button data-close>Fermer</button><h2>Bacs</h2><span><button class="ib" data-b="rand" aria-label="Au hasard">${icon('dice')}</button><button class="ib" data-b="edit" aria-label="Modifier les bacs">${icon('edit')}</button></span></div><div id="bins" role="group" aria-label="Bacs">${bins.map(b=>`<button class="chip" data-bin="${esc(b.id)}" aria-pressed="${b.id===bin}"><span>${esc(b.n)}</span><small>${b.L.length}</small></button>`).join('')}${hid?`<button class="chip" data-b="edit" style="background:none;color:var(--dim)">${plural(hid,'disque')} ${hid>1?'masqués':'masqué'}</button>`:''}</div>
-  <div id="pit" tabindex="0" role="group" aria-label="Bac ${esc(me)}. Flèches pour feuilleter, Entrée pour ouvrir.">${L.length?'':'<div class="void">Ce bac est vide. Pour y ranger un disque, ouvre sa fiche et touche « Bac ».</div>'}<div id="rail" aria-hidden="true">${L.length>7?[...new Set(L.map(x=>letter(x[1].artist)))].map(c=>`<span>${c}</span>`).join(''):''}</div><div id="lip">${esc(me)}</div></div><div id="info" role="status"></div>`;
+  fill($('dBac'),`<div class="hd"><button data-close>Fermer</button><h2>Bacs</h2><span><button class="ib" data-b="rand" aria-label="Au hasard">${icon('dice')}</button><button class="ib" data-b="edit" aria-label="Modifier les bacs">${icon('edit')}</button></span></div><div id="bins" role="group" aria-label="Bacs">${bins.map(b=>`<button class="chip" data-bin="${esc(b.id)}" aria-pressed="${b.id===bin}"><span>${esc(b.n)}</span><small>${b.L.length}</small></button>`).join('')}${hid?`<button class="chip" data-b="edit" style="background:none;color:var(--dim)">${plural(hid,'disque')} ${hid>1?'masqués':'masqué'}</button>`:''}</div>
+  <div id="pit" tabindex="0" role="group" aria-label="Bac ${esc(me)}. Flèches pour feuilleter, Entrée pour ouvrir.">${L.length?'':'<div class="void">Ce bac est vide.<button class="big" data-b="fill" style="color:var(--ink)">Ajouter des disques</button></div>'}<div id="rail" aria-hidden="true">${L.length>7?[...new Set(L.map(x=>letter(x[1].artist)))].map(c=>`<span>${c}</span>`).join(''):''}</div><div id="lip">${esc(me)}</div></div><div id="info" role="status"></div>`);
   $('bins').scrollLeft=top;binDraw();
 };
 const openBac=()=>{sortBins();if(!bins.length)return;bin=pref.get('bin','');aim=0;$('dBac').showModal();drawBac();$('bins').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'});$('pit').focus({preventScroll:true})};
@@ -809,13 +818,13 @@ const openBac=()=>{sortBins();if(!bins.length)return;bin=pref.get('bin','');aim=
 const syncBac=()=>{if($('dBins').open)return;const cur0=inBin()[Math.round(aim)]?.[0];sortBins();if(!bins.length)return $('dBac').close();const L=inBin(),i=L.findIndex(x=>x[0]===cur0);if(i>=0)aim=i;if(binSig()!==sigB)drawBac();else{for(const e of pool2.values())e.remove();pool2.clear();$('info').dataset.n='';binDraw()}};
 $('bac').onclick=openBac;
 $('dBac').addEventListener('click',e=>{const b=e.target.closest('[data-bin]');if(b&&b.dataset.bin!==bin){bin=b.dataset.bin;pref.set('bin',bin);aim=0;drawBac();$('bins').querySelector('[aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'});$('pit').focus({preventScroll:true})}
-  if(e.target.closest('[data-b=edit]'))return openBins();
+  if(e.target.closest('[data-b=edit]'))return openBins();if(e.target.closest('[data-b=fill]'))return fillBin(bin);
   if(e.target.closest('[data-b=rand]')){const n=inBin().length;if(n>1){let i;do i=Math.floor(Math.random()*n);while(i===Math.round(aim));flip(i)}}});
 $('dBac').addEventListener('keydown',e=>{if(e.target.id!=='pit')return;const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1,PageDown:8,PageUp:-8,Home:-1e6,End:1e6}[e.key];if(!inBin().length)return;if(d){e.preventDefault();flip(aim+d)}if(e.key==='Enter')e.preventDefault(),open(inBin()[Math.round(aim)][0])});
 $('dBac').addEventListener('wheel',e=>{if(!e.target.closest('#pit')||!inBin().length)return;e.preventDefault();aim=Math.max(0,Math.min(inBin().length-1,aim+e.deltaY/120));kick();clearTimeout(vel);vel=setTimeout(()=>flip(aim),160)},{passive:false});
 const toLetter=e=>{const s=[...$('rail').children];if(!s.length)return;const a=s[0].getBoundingClientRect(),b=s[s.length-1].getBoundingClientRect(),i=Math.max(0,Math.min(s.length-1,Math.floor((e.clientY-a.top)/(b.bottom-a.top)*s.length))),c=s[i].textContent,n=inBin().findIndex(x=>letter(x[1].artist)===c);if(n!==aim)flip(n)};
 $('dBac').addEventListener('pointerdown',e=>{
-  const pit=e.target.closest('#pit');if(!pit||held||e.button||!inBin().length)return;const rail=!!e.target.closest('#rail')&&$('rail').children.length;pit.setPointerCapture(e.pointerId);
+  const pit=e.target.closest('#pit');if(!pit||held||e.button||e.target.closest('.void')||!inBin().length)return;const rail=!!e.target.closest('#rail')&&$('rail').children.length;pit.setPointerCapture(e.pointerId);
   if(rail)toLetter(e);
   const hit=e.target.closest('.bc')?.dataset.n;held={id:e.pointerId,y:e.clientY,p:pos,rail,hit,t:e.timeStamp,far:0,tr:[[e.timeStamp,e.clientY]]};if(rail)held=null;
   const m=inBin().length-1,step=Math.max(70,pit.clientHeight*.2),me=e.pointerId,h=held;
@@ -842,12 +851,12 @@ const drawBins=()=>{
     <h3>Styles de ce bac</h3><div class="opts">${show.map(x=>chip(x,true)).join('')||'<p class="dim">Aucun : seuls les disques rangés à la main y vont.</p>'}</div>
     ${b.rest?'<p class="dim" style="font-size:15px;margin:-6px 0 16px">Ce bac reçoit aussi les disques sans style et les styles qui n\'ont pas de bac.</p>':''}${has.has('house')?'<p class="dim" style="font-size:15px;margin:-6px 0 16px">« House » ne compte que si le disque n\'a pas de style plus précis.</p>':''}
     ${free.length?`<h3>Styles des autres bacs</h3><p class="dim" style="font-size:15px;margin:-4px 0 10px">Touche un style pour l'amener ici.</p><div class="opts">${free.map(x=>chip(x,false)).join('')}</div>`:''}
-    ${b.rest?'':'<button class="big del" data-k="del">Supprimer ce bac</button>'}`);
+    <button class="big" data-k="fill" style="margin-top:18px">Ajouter des disques</button>${b.rest?'':'<button class="big del" data-k="del">Supprimer ce bac</button>'}`);
     $('kName').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};$('kName').onchange=keepName;
   }else fill(d,`<div class="hd"><span></span><h2>Modifier les bacs</h2><button data-close>OK</button></div>
     <ol id="kList">${cfg.map((b,i)=>`<li data-n="${i}" class="${b.off?'off':''}"><button class="grip" aria-label="Déplacer ${esc(b.n)}. Flèches haut et bas.">${icon('grip')}</button><button class="go" data-k="open"><b>${esc(b.n)}</b><small>${plural(C[b.id],'disque')}${b.off?', masqué':''}</small></button><button class="sw" role="switch" aria-checked="${!b.off}" aria-label="Afficher ${esc(b.n)}" data-k="sw"><i></i></button></li>`).join('')}</ol>
     <button class="big" data-k="new">Créer un bac</button><button class="big" data-k="reset">Revenir aux 7 bacs de départ</button>
-    <p class="dim" style="font-size:15px;margin-top:14px">Un bac masqué disparaît des Bacs, mais ses disques restent dans Collection. Pour changer un disque de bac, ouvre sa fiche.</p>`);
+    <p class="dim" style="font-size:15px;margin-top:14px">Un bac masqué disparaît des Bacs, mais ses disques restent dans Collection. Pour changer un disque de bac, ouvre sa fiche. Pour en ajouter plusieurs, touche le nom du bac.</p>`);
   d.scrollTop=top;
 };
 const openBins=()=>{if(blocked())return;kb=null;drawBins();$('dBins').showModal();$('dBins').scrollTop=0};
@@ -864,6 +873,7 @@ $('dBins').addEventListener('click',e=>{
     if(out&&b.rest)return toast('Pour le sortir d\'ici, ouvre le bac qui doit le recevoir et touche ce style.');
     setCfg(cfg.map(c=>({...c,s:[...c.s.filter(y=>keyOf(y)!==key),...(c.id===kb&&!out?[x]:[])]})));drawBins();if(out)toast(`« ${x} » va dans « ${cfg.find(c=>c.rest).n} »`);return}
   if(k==='list'){keepName();kb=null;drawBins();$('dBins').scrollTop=0}
+  if(k==='fill'){const id=kb;keepName();return fillBin(id)}
   if(k==='open'){kb=cfg[i].id;drawBins();$('dBins').scrollTop=0}
   if(k==='sw'){const b=cfg[i];if(!b.off&&lastShown(b.id))return toast('Garde au moins un bac visible.');edCfg(b.id,{off:!b.off});drawBins();$('kList').children[i].querySelector('.sw').focus()}
   if(k==='new'){let n='Nouveau bac',j=2;while(binNamed(n))n='Nouveau bac '+j++;const b=newBin(n);setCfg([...cfg,b]);kb=b.id;drawBins();$('dBins').scrollTop=0;$('kName').focus();$('kName').select()}
@@ -1703,7 +1713,8 @@ const slide=()=>{
 };
 addEventListener('scroll',slide,{passive:true});addEventListener('resize',()=>setLead(lead));
 $('dice').onclick=()=>{if(!rows.length)return;const x=rows[Math.floor(Math.random()*rows.length)];x[2]?play(x[0].slice(0,x[0].lastIndexOf(':')),x[3]):open(x[0])};
-$('pAll').onclick=()=>{pick=pick.size===rows.length?new Set:new Set(rows.map(x=>x[0]));render()};
+$('pAll').onclick=()=>{const L=rows.map(x=>x[0]),all=L.every(x=>pick.has(x));for(const x of L)all?pick.delete(x):pick.add(x);render()};
+$('pBac').onclick=()=>{if(blocked())return;const ids=[...pick],b=goalBin();if(!b)return pickBin(ids);endPick();if(!b.off){pref.set('bin',b.id);openBac()}toBin(ids,b.id)};
 $('pPlace').onclick=()=>{if(!blocked())pickPlace([...pick])};
 $('pList').onclick=()=>{if(blocked())return;const it=[...pick].map(k=>{if(tab!=='tracks')return itemOf(k);const c=k.lastIndexOf(':'),id=k.slice(0,c);return itemOf(id,recs.get(id).tracks[+k.slice(c+1)])});if(goal&&lists.has(goal)){const g=goal;endPick();addTo(g,it);go('crates');openCrate(g)}else pickList(it,endPick)};
 $('pTag').onclick=()=>{if(!blocked())pickTags([...pick])};
