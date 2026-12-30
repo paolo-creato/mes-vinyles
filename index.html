@@ -179,6 +179,9 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 #dCov{display:block;width:100%}
 .cov .sm{display:none}.list .cov .sm,.res .cov .sm{display:block}.list .cov .lg,.res .cov .lg{display:none}
 .cov img.w{opacity:0}.cov img.w.on{opacity:1}
+.logo img{background:#fff;object-fit:contain;padding:4%}
+.cov.mini{background:none;width:30px;border-radius:7px;flex:none}.tb .lgv{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}.tb .lgv span:first-child{color:inherit;flex:0 1 auto;text-align:right}
+#logo{display:flex;align-items:center;gap:14px;margin:10px 0 12px}#logo[hidden]{display:none}#logo .cov{width:72px;border-radius:14px;flex:none}#logo button{color:var(--link);min-height:44px;font-size:16px;text-align:left}
 #dCov .cov{border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .ttl{text-align:center;font-size:24px;line-height:1.15;font-weight:700;text-wrap:balance;overflow-wrap:anywhere}
 .art{text-align:center;color:var(--link);font-size:18px;display:block;width:100%;min-height:36px;overflow-wrap:anywhere}
@@ -267,6 +270,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
     <button class="ib" id="more" aria-label="Plus d'options"><svg class="i"><use href="#s-more"/></svg></button>
   </header>
   <div id="sum" role="status"></div>
+  <div id="logo" hidden></div>
   <div id="notes"></div>
   <div id="deck"><div id="lead"></div><div id="stick">
     <div id="by" role="group" aria-label="Afficher par"><button data-t="have">Disques</button><button data-t="artists">Artistes</button><button data-t="tracks">Morceaux</button><button data-t="labels">Labels</button><button data-t="shops">Disquaires</button></div>
@@ -306,7 +310,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
 <input type="file" id="csv" accept=".csv,.zip,.json,application/json,text/csv,text/comma-separated-values,text/plain,application/zip" hidden>
 <input type="file" id="shot" accept="image/*" capture="environment" hidden>
 <input type="file" id="pic" accept="image/*" hidden>
-<input type="file" id="img" accept="image/*" hidden>
+<input type="file" id="img" accept="image/*" hidden><input type="file" id="lim" accept="image/*" hidden>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -364,7 +368,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='30 déc. 2026, 4';
+const web=!self.claude?.use,VER='30 déc. 2026, 5';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -451,6 +455,12 @@ const sleeve=memo(r=>{
   return `<svg class="lg" viewBox="0 0 100 100" aria-hidden="true">${bg}<g fill="none" stroke="#222225" stroke-width=".6"><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="40.500"/><circle cx="50" cy="50" r="38"/></g><circle cx="50" cy="50" r="35" fill="${b}"/><g fill="#141414" text-anchor="middle" font-weight="700">${L[1]?line(L[0],33.5,8,5,46)+line(L[1],41.5,8,5,58):line(L[0],38,9.500,5,56)}${c?`<g font-weight="500">${line(c,66,7,4.600,56)}</g>`:''}${r.year?`<g font-weight="500" opacity=".7">${line(String(r.year),74.500,5.500,5,40)}</g>`:''}</g><circle cx="50" cy="50" r="${hole}" fill="${hole>2?'#0c0c0d':a}"/></svg><svg class="sm" viewBox="0 0 100 100" aria-hidden="true">${bg}<circle cx="50" cy="50" r="36" fill="${b}"/><text x="50" y="61" text-anchor="middle" font-weight="700" font-size="${ini.length>2?25:32}" fill="#141414">${esc(ini)}</text></svg>`;
 });
 const cover=r=>`<span class="cov">${sleeve(r)}${r.photo?`<img alt="" data-p="${esc(r.photo)}" hidden>`:web&&!demo&&/^\d+$/.test(r.rid)?`<img alt="" class="w" data-d="${r.rid}">`:''}</span>`;
+/* logos : image choisie ou importée (gardée sur ce téléphone), sinon Discogs, sinon pochette (label) ou initiales (disquaire) */
+const LK=(k,n)=>k+':'+keyOf(n),myLogos=()=>pref.get('logos',{}),logoId=(k,n)=>web&&!demo&&n!==NOSHOP?myLogos()[LK(k,n)]||'':'',seller=n=>/^(.+) \(Discogs\)$/.exec(n)?.[1]||'';
+const mono=n=>{const c=n===NOSHOP?['#2a2927','#cbc4b5']:COL[hash(fold(n))%COL.length],w=(seller(n)||n.split(',')[0]).split(/[\s._/&'’+-]+/).filter(Boolean),t=n===NOSHOP?'?':w.length>1?w.map(x=>[...x][0]).join('').slice(0,3):w[0]?.length<5?w[0]:[...(w[0]||'?')].slice(0,2).join('');return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="${c[1]}"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-size="${t.length>3?28:36}" font-weight="700" fill="#141414">${esc(t.toUpperCase())}</text></svg>`};
+const logo=(k,n,r,mini)=>{const id=logoId(k,n),far=!id&&web&&!demo&&n!==NOSHOP&&(k==='labels'?!/^not on label/i.test(n):!!seller(n));
+  if(mini&&!id&&!far)return'';
+  return`<span class="cov${id||far?' logo':''}${mini?' mini':''}">${mini?'':k==='labels'&&r?sleeve(r):mono(n)}${id?`<img alt="" data-p="${esc(id)}" hidden>`:far?`<img alt="" class="w" data-l="${k}" data-n="${esc(n)}"${k==='labels'&&r&&!mini&&/^\d+$/.test(r.rid)?` data-r="${r.rid}"`:''}>`:''}</span>`};
 const hydrate=el=>{if(web)hydrateWeb(el);el.querySelectorAll('img[data-p]').forEach(async i=>{const p=i.dataset.p;i.removeAttribute('data-p');i.onload=()=>i.hidden=false;try{i.src=await be.photo(p)}catch{}})};
 
 /* ---------- Recherche, filtres, tri ---------- */
@@ -527,7 +537,7 @@ const head={artist:r=>letter(r.artist),title:r=>letter(r.title),label:r=>r.label
 /* total payé chez un disquaire, par monnaie, et combien de disques sans prix */
 const spent=L=>{const o={};let n=0;for(const [,r] of L){const p=priceOf(r);if(p){o[p.c]=(o[p.c]||0)+p.n;n++}}return n?' · '+Object.entries(o).map(([c,x])=>money(Math.round(x),c)).join(' + ')+(n<L.length?` (${n} prix sur ${L.length})`:''):''};
 const card=x=>{
-  if(G()){const [k,n,L]=x;return `<button class="rec" data-g="${esc(k)}">${cover(L[0][1])}<b>${esc(n)}</b><i>${plural(L.length,'disque')}${tab==='shops'?spent(L):''}</i><span class="end">›</span></button>`}
+  if(G()){const [k,n,L]=x;return `<button class="rec" data-g="${esc(k)}">${tab==='artists'?cover(L[0][1]):logo(tab,n,L[0][1])}<b>${esc(n)}</b><i>${plural(L.length,'disque')}${tab==='shops'?spent(L):''}</i><span class="end">›</span></button>`}
   const [id,r,t,i]=x;
   if(t)return `<button class="rec" data-id="${id.slice(0,id.lastIndexOf(':'))}" data-i="${i}"${pick?` aria-pressed="${pick.has(id)}"`:''}>${cover(r)}<b>${esc(t.t)||'Sans titre'}</b><i>${esc([t.a||r.artist,r.title,t.p].filter(Boolean).join(' · '))}</i><span class="end bpm${t.b?'':' no'}">${bpmText(t.b)||NOBPM}</span></button>`;
   const w=words(),hit=w.length&&!w.every(x=>core(r).includes(x))&&(r.tracks.find(x=>w.every(y=>own(x).includes(y)))||r.tracks.find(x=>w.some(y=>own(x).includes(y)&&!core(r).includes(y)))),so=grp?.k==='labels'?'label':sorts.have;
@@ -569,6 +579,8 @@ const draw=()=>{
   if(grp&&![...recs.values()].some(r=>inGroup(r,grp)))grp=null;
   const S=tab==='stats',C=tab==='crates'||S,T=tab==='tracks',all=base(),none=!all.length;
   $('h1').textContent=pick?plural(pick.size,'choisi'):S?'Chiffres':C?'Crates':grp?grp.name:'Collection';$('h1').classList.toggle('sub',!!grp&&!pick);$('back').hidden=!grp||!!pick;$('back').setAttribute('aria-label',trail.length?'Retour à la fiche':'Retour');$('by').hidden=!!pick;
+  const lg=web&&!demo&&grp&&!pick&&grp.k!=='artists'&&grp.name!==NOSHOP,lid=lg?logoId(grp.k,grp.name):'';$('logo').hidden=!lg;
+  if(lg&&$('logo').dataset.k!==grp.k+grp.id+lid+!!tok()){$('logo').dataset.k=grp.k+grp.id+lid+!!tok();$('logo').innerHTML=logo(grp.k,grp.name,[...recs.values()].find(r=>inGroup(r,grp)))+`<button data-lg>${lid?'Changer le logo':'Choisir un logo'}</button>`;hydrate($('logo'))}else if(!lg)$('logo').dataset.k='';
   $('q').placeholder=G()?'Chercher un '+{labels:'label',artists:'artiste',shops:'disquaire'}[tab]:grp?'Chercher dans ces disques':'Artiste, morceau, label, réf.';
   $('stick').hidden=C||!recs.size;$('more').hidden=C;$('dice').hidden=$('view').hidden=C||none||!!pick;$('bac').hidden=C||!recs.size||!!pick||!!grp&&tab==='shops';if(T||G())$('view').hidden=true;if(G())$('dice').hidden=true;
   $('more').innerHTML=pick?'OK':icon('more');$('more').setAttribute('aria-label',pick?'Terminer la sélection':"Plus d'options");
@@ -686,9 +698,9 @@ const sheet=()=>{
   ${r.tracks.length?'<button class="big" data-a="face">Mesurer les pistes au micro</button><button class="big" data-a="bpms">Saisir les BPM du disque</button>':''}
   <button class="big" data-a="newt">Ajouter un morceau</button>
   <div class="tb"><button data-a="styles"><span>Styles</span><span>${esc(r.styles.join(', '))||'Ajouter'}</span></button><button data-a="bin"><span>Bac</span><span>${(b=>esc(b.n)+(b.off?' (masqué)':''))(cfg.find(b=>b.id===binOf(r)))}</span></button><button data-a="place"><span>Rangement</span><span>${esc(r.place)||'Choisir'}</span></button><button data-a="list"><span>Crates</span><span>${esc(inLists(cur))||'Ajouter le disque'}</span></button><button data-a="tags"><span>Tags</span><span>${esc(r.tags.join(', '))||'Ajouter'}</span></button></div>
-  <div class="tb"><button data-a="buy"><span>Acheté le</span><span>${day(r.bought)||'Ajouter'}</span></button><button data-a="${r.shop?'shop':'buy'}" data-n="${esc(r.shop)}"><span>Disquaire</span><span>${esc(r.shop)||'Ajouter'}</span></button><button data-a="buy"><span>Prix d'achat</span><span>${esc(r.price)||'Ajouter'}</span></button>${row('Ajouté à la collection',day(r.added))}</div>
+  <div class="tb"><button data-a="buy"><span>Acheté le</span><span>${day(r.bought)||'Ajouter'}</span></button><button data-a="${r.shop?'shop':'buy'}" data-n="${esc(r.shop)}"><span>Disquaire</span>${r.shop?`<span class="lgv"><span>${esc(r.shop)}</span>${logo('shops',r.shop,r,1)}</span>`:'<span>Ajouter</span>'}</button><button data-a="buy"><span>Prix d'achat</span><span>${esc(r.price)||'Ajouter'}</span></button>${row('Ajouté à la collection',day(r.added))}</div>
   ${discVal(r)}
-  <div class="tb">${labelsOf(r).map(l=>`<button data-a="label" data-n="${esc(l)}"><span>Label</span><span>${esc(l)}</span></button>`).join('')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Notes',r.notes)}</div>
+  <div class="tb">${labelsOf(r).map(l=>`<button data-a="label" data-n="${esc(l)}"><span>Label</span><span class="lgv"><span>${esc(l)}</span>${logo('labels',l,r,1)}</span></button>`).join('')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Notes',r.notes)}</div>
   ${/^\d+$/.test(r.rid)?`<div class="tb"><a href="https://www.discogs.com/release/${r.rid}" target="_blank" rel="noopener">${web?'Data provided by Discogs.':'Voir sur Discogs'}</a></div>`:''}
   <div class="tb"><a href="${campUrl(r)}" target="_blank" rel="noopener">Chercher sur Bandcamp</a></div>
   <button class="big" data-a="photo">${r.photo?'Changer':'Prendre'} la photo de la pochette</button>
@@ -718,6 +730,14 @@ $('dRec').onclick=e=>{
 const loadImg=async f=>{const url=URL.createObjectURL(f),im=new Image();im.src=url;try{await im.decode()}finally{setTimeout(()=>URL.revokeObjectURL(url),5000)}return im};
 const jpeg=(im,max,square)=>{const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),k=Math.min(1,max/(square?s:Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round((square?s:w)*k);c.height=Math.round((square?s:h)*k);
   square?c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,c.width,c.height):c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.82))};
+/* logo choisi à la main, ou reçu d'un fichier {type:'logos',items:[{k,name,img}]} */
+const squareLogo=im=>{const c=document.createElement('canvas'),x=c.getContext('2d'),w=im.naturalWidth||240,h=im.naturalHeight||240,k=240/Math.max(w,h);c.width=c.height=240;x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,(240-w*k)/2,(240-h*k)/2,w*k,h*k);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.88))};
+const putLogo=async(key,b)=>{const id=b?await be.addPhoto(b):'',m={...myLogos()},old=m[key];if(id)m[key]=id;else delete m[key];pref.set('logos',m);if((pref.get('logos',{})[key]||'')!==id){if(id)be.delPhoto(id);throw 0}if(old)be.delPhoto(old)};
+const okImg=x=>typeof x==='string'&&x.length<4e5&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x),toBlob=async u=>(await fetch(u)).blob();
+const packLogos=async()=>{const o={};for(const [k,id] of Object.entries(myLogos()))try{const b=await toBlob(await be.photo(id));o[k]=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)})}catch{}return o};
+const addLogos=async L=>{let n=0;for(const [k,img] of L)if(/^(shops|labels):./.test(k)&&okImg(img))try{await putLogo(k,await toBlob(img));n++}catch{}return n};
+$('logo').onclick=e=>{if(!e.target.closest('[data-lg]')||!grp)return;const k=LK(grp.k,grp.name);myLogos()[k]?ask({title:'Logo',items:['Changer le logo','Retirer le logo'],one:true,done:v=>v[0]==='Retirer le logo'?putLogo(k,null).then(changed,()=>toast("Le logo n'a pas pu être retiré.")):$('lim').click()}):$('lim').click()};
+$('lim').onchange=async e=>{const f=e.target.files[0],g=grp;e.target.value='';if(!f||!g)return;try{await putLogo(LK(g.k,g.name),await squareLogo(await loadImg(f)));changed();toast('Logo enregistré')}catch{toast("Le logo n'a pas pu être enregistré.")}};
 $('img').onchange=async e=>{
   const f=e.target.files[0],id=cur;e.target.value='';if(!f||!recs.has(id))return;
   toast('Enregistrement de la photo…');
@@ -1018,7 +1038,7 @@ const exportCsv=async()=>{
 /* sauvegarde complète : disques, morceaux, BPM, crates ; sans les photos ni le jeton Discogs */
 const backup=async()=>{
   const recs2={},lists2={};for(const [id,r] of recs)recs2[id]={...r,photo:''};for(const [id,l] of lists)lists2[id]=l;
-  try{await be.save('idigger-'+today()+'.json',JSON.stringify({app:'mes-vinyles',v:1,at:new Date().toISOString(),recs:recs2,lists:lists2,bacs:cfg}))}catch{toast("La sauvegarde n'a pas été enregistrée.")}
+  try{await be.save('idigger-'+today()+'.json',JSON.stringify({app:'mes-vinyles',v:1,at:new Date().toISOString(),recs:recs2,lists:lists2,bacs:cfg,...web?{logos:await packLogos()}:{}}))}catch{toast("La sauvegarde n'a pas été enregistrée.")}
 };
 /* achats : {type:'achats',items:[{rid,date,place,price,cur,sure,why}]}. On ne complète que les champs vides, après relecture */
 let deal=null;
@@ -1043,17 +1063,18 @@ const deals=o=>{
 const dealN=()=>{const n=deal.filter(x=>x.on).length,b=$('dMore').querySelector('[data-m=deal]');b.disabled=!n;b.textContent=n?`Compléter ${plural(n,'disque')}`:'Aucune ligne cochée'};
 const dealGo=()=>{const L=deal.filter(x=>x.on&&recs.has(x.id)),old={},ch={};for(const x of L){old[x.id]=recs.get(x.id);ch[x.id]={...recs.get(x.id),...x.add}}deal=null;$('dMore').close();write(ch);toast(plural(L.length,'disque complété'),()=>write(old))};
 const restore=t=>{
-  let o;try{o=JSON.parse(t)}catch{}if(o?.type==='achats')return deals(o);if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde d'iDigger.");
+  let o;try{o=JSON.parse(t)}catch{}if(o?.type==='achats')return deals(o);if(o?.type==='logos')return web&&!demo?addLogos((Array.isArray(o.items)?o.items:[]).filter(x=>x&&typeof x.name==='string').map(x=>[LK(x.k,x.name),x.img])).then(n=>{changed();toast(n?plural(n,'logo')+(n>1?' ajoutés':' ajouté'):'Aucun logo à reprendre dans ce fichier.')}):toast("Il faut d'abord ta collection dans l'app.");if(o?.app!=='mes-vinyles'||!o.recs)return toast("Ce fichier n'est pas une sauvegarde d'iDigger.");
   if(demo){demo=false;recs.clear();lists.clear();be.resume?.()}
   const ch={},back={},ok=id=>/^[\w~-]{1,60}$/.test(id);let n=0,m=0;
   for(const id in o.recs)if(ok(id)&&!isList(id)&&o.recs[id]){ch[id]=make({...o.recs[id],photo:recs.get(id)?.photo||''});back[id]=recs.get(id)||null;n++}
   for(const id in o.lists||{})if(ok(id)&&isList(id)&&o.lists[id]){ch[id]=mkList(o.lists[id]);back[id]=lists.get(id)||null;m++}
   if(!n&&!m)return toast('Cette sauvegarde est vide.');
+  if(web&&o.logos&&typeof o.logos==='object')addLogos(Object.entries(o.logos)).then(n=>n&&changed());
   const B=cleanCfg(o.bacs),was=B?setCfg(B):null;
   tab='have';grp=null;q='';$('q').value='';F={};pref.set('filters',F);pick=null;shown=60;write(ch);toast(plural(n,'disque')+(m?' et '+plural(m,'crate'):'')+(n+m>1?' restaurés':' restauré'),()=>{if(was)setCfg(was);write(back)});
 };
 const how=()=>{$('dMore').innerHTML=`<div class="hd"><button data-close>Fermer</button><h2>${recs.size&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</h2><span></span></div><ol><li>Sur le site discogs.com (pas dans l'app), ouvre ta collection, puis l'option d'export dans ses réglages.</li><li>Choisis « Collection » et demande l'export. Discogs te prévient quand le fichier est prêt.</li><li>Télécharge le fichier et choisis-le ici, en .zip ou en .csv.</li></ol><p class="dim">Tes dossiers Discogs deviennent des rangements. Le fichier ne contient pas les morceaux : ils se récupèrent ensuite dans l'onglet Morceaux. Tu peux refaire l'export quand tu veux : les nouveaux disques s'ajoutent, et tes BPM, styles et crates restent en place.</p><button class="big pri" data-m="csv" style="margin:16px 0 8px">Choisir le fichier</button>`;if(!$('dMore').open)$('dMore').showModal()};
-const menu=()=>{const have=recs.size>0;$('dMore').innerHTML=`<div class="hd"><span></span><h2>Options</h2><button data-close>OK</button></div><div class="tb menu" style="margin:0 0 8px;background:#242428">${have&&tab!=='crates'&&!G()?`<button data-m="pick">Choisir plusieurs ${tab==='tracks'?'morceaux':'disques'}</button>`:''}${web?`<button data-m="acct">${tok()?'Compte Discogs : '+esc(pref.get('user','')):'Relier mon compte Discogs'}</button>${tok()?'<button data-m="sync">Mettre à jour depuis Discogs</button>':''}`:''}<button data-m="how">${web?'Importer un export Discogs':have&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</button>${have&&!demo?'<button data-m="bak">Sauvegarder tout</button>':''}<button data-m="rest">Restaurer une sauvegarde</button>${have&&!demo?'<button data-m="buys">Importer mes achats</button>':''}${have&&!demo?'<button data-m="out">Exporter en CSV</button>':''}</div><p class="dim" style="font-size:15px;padding:0 4px 8px">${self.claude?.use?'Ta collection est enregistrée dans ton compte Claude, visible par toi seul.':'Ta collection est enregistrée sur ce téléphone seulement : fais une sauvegarde de temps en temps.'} « Sauvegarder tout » garde les disques, les BPM, les crates et les bacs, sans les photos.${web?"<br><br>This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.":''}</p>`;$('dMore').showModal()};
+const menu=()=>{const have=recs.size>0;$('dMore').innerHTML=`<div class="hd"><span></span><h2>Options</h2><button data-close>OK</button></div><div class="tb menu" style="margin:0 0 8px;background:#242428">${have&&tab!=='crates'&&!G()?`<button data-m="pick">Choisir plusieurs ${tab==='tracks'?'morceaux':'disques'}</button>`:''}${web?`<button data-m="acct">${tok()?'Compte Discogs : '+esc(pref.get('user','')):'Relier mon compte Discogs'}</button>${tok()?'<button data-m="sync">Mettre à jour depuis Discogs</button>':''}`:''}<button data-m="how">${web?'Importer un export Discogs':have&&!demo?'Mettre à jour depuis Discogs':'Importer depuis Discogs'}</button>${have&&!demo?'<button data-m="bak">Sauvegarder tout</button>':''}<button data-m="rest">Restaurer une sauvegarde</button>${have&&!demo?'<button data-m="buys">Importer mes achats ou des logos</button>':''}${have&&!demo?'<button data-m="out">Exporter en CSV</button>':''}</div><p class="dim" style="font-size:15px;padding:0 4px 8px">${self.claude?.use?'Ta collection est enregistrée dans ton compte Claude, visible par toi seul.':'Ta collection est enregistrée sur ce téléphone seulement : fais une sauvegarde de temps en temps.'} « Sauvegarder tout » garde les disques, les BPM, les crates, les bacs et les logos choisis, sans les photos.${web?"<br><br>This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.":''}</p>`;$('dMore').showModal()};
 $('dMore').onclick=e=>{const l=e.target.closest('.buy');if(l&&deal){const x=deal[l.dataset.i];x.on=!x.on;l.setAttribute('aria-pressed',x.on);return dealN()}const m=e.target.closest('[data-m]')?.dataset.m;if(m==='pick'){$('dMore').close();only=null;pick=new Set;render()}if(m==='gone'){$('dMore').close();tab='have';grp=null;pick=new Set(after.gone);only=new Set(after.gone);render()}if(m==='undo'){$('dMore').close();after.undo();toast('Mise à jour annulée')}if(m==='how')how();if(m==='bulk'){$('dMore').close();bulk()}if(m==='csv'&&!blocked())$('csv').click();if(m==='out')$('dMore').close(),exportCsv();if(m==='bak')$('dMore').close(),backup();if(m==='deal'&&!blocked())return dealGo();if((m==='rest'||m==='buys')&&!blocked())$('csv').click();if(m==='acct')acct();if(m==='tok')link1();if(m==='covs'){$('dMore').close();retryCovers();toast('Lecture des pochettes…')}if(m==='untok'){pref.set('token','');pref.set('user','');pref.set('covers',null);Object.assign(vs,{m:{},tot:null,nosell:0,err:'',run:null,on:null});saveVals();$('dMore').close();changed();toast('Compte Discogs retiré de ce téléphone')}if(m==='sync'&&!blocked()){$('dMore').close();syncAll()}};
 
 /* ---------- Crates : listes ordonnées, façon playlists ----------
@@ -1179,13 +1200,14 @@ const total=()=>{
 /* Pochettes : adresses fournies par l'API, gardées 6 h au plus (conditions de Discogs) ; aucune image n'est copiée */
 const FRESH=6*36e5,isImg=u=>typeof u==='string'&&/^https:\/\/[\w.-]+\.discogs\.com\//.test(u)&&!/spacer\.gif/.test(u);
 let covBusy=false,lane=Promise.resolve();const shownImg=new Set,asked={};
-const covers=()=>{const c=pref.get('covers',null);return c&&c.at&&Date.now()-c.at<FRESH?c:null};
+const covers=()=>{const c=pref.get('covers',null);return c&&c.at&&c.l&&Date.now()-c.at<FRESH?c:null};
 let covNow=null;
 const addCov=(rid,t,c)=>{if(covNow&&(isImg(c)||isImg(t)))covNow.m[rid]=[isImg(t)?t:c,isImg(c)?c:t]};
+const addLab=L=>{if(covNow)for(const x of L||[])if(x?.id&&x.name)(covNow.l??={})[keyOf(clean(x.name))]=x.id};
 const pull=async()=>{
   const u=encodeURIComponent(pref.get('user','')),out=[];
   for(let p=1,n=1;p<=n;p++){const d=await dg(`/users/${u}/collection/folders/0/releases?per_page=100&page=${p}`);out.push(...(d.releases||[]));n=Math.min(200,d.pagination?.pages||1)}
-  covNow={at:Date.now(),m:{}};for(const x of out)addCov(x.id,x.basic_information?.thumb,x.basic_information?.cover_image);cs.got=Object.keys(covNow.m).length;
+  covNow={at:Date.now(),m:{},l:{},g:{}};for(const x of out){addCov(x.id,x.basic_information?.thumb,x.basic_information?.cover_image);addLab(x.basic_information?.labels)}cs.got=Object.keys(covNow.m).length;
   pref.set('covers',covNow);return out;
 };
 /* état visible des pochettes : got adresses reçues, ok affichées, bad refusées, err code d'erreur de l'API */
@@ -1213,7 +1235,8 @@ const refused=()=>{
   notes();
 };
 const retryCovers=()=>{Object.assign(cs,{bad:0,row:0,err:'',until:0,tries:0,stuck:false});for(const k in asked)delete asked[k];covNow=null;pref.set('covers',null);freshCovers()};
-const hydrateWeb=el=>el.querySelectorAll('img[data-d]').forEach(async i=>{
+const hydrateWeb=el=>{el.querySelectorAll('img[data-l]:not([data-w])').forEach(i=>{i.dataset.w=1;if(!tok()||!covNow)return noLogo(i);seeLogo.observe(i)});covImgs(el)};
+const covImgs=el=>el.querySelectorAll('img[data-d]').forEach(async i=>{
   const rid=i.dataset.d;i.removeAttribute('data-d');if(!tok()||!covNow)return i.remove();
   if(!covNow.m[rid]){
     if(asked[rid])return i.remove();asked[rid]=1;
@@ -1222,14 +1245,33 @@ const hydrateWeb=el=>el.querySelectorAll('img[data-d]').forEach(async i=>{
     try{const d=await dg('/releases/'+rid),g=(d.images||[]).find(x=>x.type==='primary')||d.images?.[0];addCov(rid,g?.uri150,g?.uri);pref.set('covers',covNow)}catch{}free();
     if(!covNow?.m[rid])return i.remove();
   }
-  const u=covNow.m[rid][i.clientWidth&&i.clientWidth<80?0:1];let n=0;
+  show(i,covNow.m[rid][i.clientWidth&&i.clientWidth<80?0:1]);
+});
+const show=(i,u)=>{let n=0;
   if(shownImg.has(u)){i.referrerPolicy='no-referrer';i.src=u;i.classList.add('on');return}
   i._go=()=>{let over=false;const end=()=>{if(!over){over=true;live--;setTimeout(pump)}};
     i.onload=()=>{end();if(!shownImg.has(u)){shownImg.add(u);cs.ok++}cs.row=0;if(cs.tries){cs.tries=0;notes()}i.classList.add('on')};
     i.onerror=()=>{end();i.removeAttribute('src');refused();if(++n<4&&i.isConnected)imgQ.push(i);else i.remove()};
     setTimeout(end,20000);i.referrerPolicy=n%2?'strict-origin-when-cross-origin':'no-referrer';i.src=u};
   onSee.observe(i);
-});
+};
+/* logos lus chez Discogs, un par un et seulement ceux qu'on voit : fiche du label, ou avatar du vendeur s'il est hébergé par Discogs */
+const logQ=[];let logBusy=false,logStop=0;
+const noLogo=i=>{const c=i.parentElement;if(!c)return;if(c.classList.contains('mini'))return c.remove();if(i.dataset.r){const w=document.createElement('img');w.alt='';w.className='w';w.dataset.d=i.dataset.r;c.classList.remove('logo');i.remove();c.append(w);hydrateWeb(c)}else{c.classList.remove('logo');i.remove()}};
+const readLogo=async(k,n)=>{
+  const key=LK(k,n),G=covNow.g??={};if(G[key]!==undefined)return G[key];const me=covNow,put=v=>{G[key]=v;if(covNow===me)pref.set('covers',covNow);return v};
+  try{
+    if(k==='labels'){const id=covNow.l?.[keyOf(n)];if(!id)return 0;const d=await dg('/labels/'+id),g=(d.images||[]).find(x=>x.type==='primary')||d.images?.[0],a=[g?.uri150,g?.uri].filter(isImg);return put(a.length?[a[0],a.at(-1)]:0)}
+    const u=(await dg('/users/'+encodeURIComponent(seller(n)))).avatar_url;return put(isImg(u)?[u,u]:0);
+  }catch(e){if(e?.code==='empty')return put(0);logStop=Date.now()+(e?.code==='rate_limited'?61e3:3e4);return null}
+};
+const readLogos=async()=>{
+  if(logBusy)return;logBusy=true;
+  while(logQ.length){const i=logQ.pop();if(!i.isConnected)continue;if(!tok()||!covNow||logStop>Date.now()&&covNow.g?.[LK(i.dataset.l,i.dataset.n)]===undefined){noLogo(i);continue}
+    const v=await readLogo(i.dataset.l,i.dataset.n);if(!i.isConnected)continue;v?show(i,v[i.clientWidth<80?0:1]):noLogo(i)}
+  logBusy=false;
+};
+const seeLogo=new IntersectionObserver(L=>{for(const x of L)if(x.isIntersecting){seeLogo.unobserve(x.target);logQ.push(x.target)}readLogos()},{rootMargin:'80px'});
 /* la collection Discogs lue en direct : même mise à jour que par fichier */
 const syncAll=async()=>{
   toast('Lecture de ta collection Discogs…');
