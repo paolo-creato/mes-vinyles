@@ -47,7 +47,7 @@ html{overflow-anchor:none}
 #notes{position:relative;z-index:3}
 #by{display:grid;grid-template-columns:repeat(5,auto);gap:0;padding:2px;margin-bottom:8px;border-radius:12px;background:var(--cell)}
 #by[hidden]{display:none}
-#by button{min-height:44px;padding:0 2px;border-radius:10px;font-size:clamp(12.5px,3.75vw,15px);font-weight:500;text-align:center;white-space:nowrap}
+#by button{min-height:44px;padding:0 2px;border-radius:10px;font-size:clamp(11.5px,3.7vw,15px);font-weight:500;text-align:center;white-space:nowrap}
 #by [aria-pressed=true]{background:var(--blue);font-weight:600}
 #back{margin-left:-12px;flex:none}
 h1.sub{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
@@ -269,7 +269,7 @@ ol{margin:0 0 14px;padding-left:22px}li{margin:6px 0}
   <div id="sum" role="status"></div>
   <div id="notes"></div>
   <div id="deck"><div id="lead"></div><div id="stick">
-    <div id="by" role="group" aria-label="Afficher par"><button data-t="have">Disques</button><button data-t="artists">Artistes</button><button data-t="tracks">Morceaux</button><button data-t="labels">Labels</button><button data-t="shops">Vendeurs</button></div>
+    <div id="by" role="group" aria-label="Afficher par"><button data-t="have">Disques</button><button data-t="artists">Artistes</button><button data-t="tracks">Morceaux</button><button data-t="labels">Labels</button><button data-t="shops">Record shops</button></div>
     <div class="find">
       <label><svg class="i" style="width:20px"><use href="#s-find"/></svg><input id="q" type="search" placeholder="Artiste, morceau, label, réf." aria-label="Rechercher" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
       <button id="filter" aria-label="Filtrer et trier"><svg class="i"><use href="#s-filter"/></svg></button>
@@ -319,7 +319,7 @@ const memo=f=>{const m=new WeakMap;return(o,...x)=>{let v=m.get(o);if(v===undefi
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const day=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):''};
-const plural=(n,w)=>n.toLocaleString('fr-FR')+' '+(n>1?w.split(' ').map(x=>x+(x.endsWith('au')?'x':'s')).join(' '):w);
+const plural=(n,w)=>n.toLocaleString('fr-FR')+' '+(n>1?w==='record shop'?'record shops':w.split(' ').map(x=>x+(x.endsWith('au')?'x':'s')).join(' '):w);
 /* remplace le contenu d'une fenêtre sans perdre le message affiché dedans */
 const TOAST=$('toast'),fill=(d,h)=>{const t=d.contains(TOAST);d.innerHTML=h;if(t)d.append(TOAST)};
 const pref={get(k,d){try{return JSON.parse(localStorage.getItem('vin.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('vin.'+k,JSON.stringify(v))}catch{}}};
@@ -364,7 +364,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='30 déc. 2026, 1';
+const web=!self.claude?.use,VER='30 déc. 2026, 2';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -455,7 +455,7 @@ const hydrate=el=>{if(web)hydrateWeb(el);el.querySelectorAll('img[data-p]').forE
 
 /* ---------- Recherche, filtres, tri ---------- */
 /* quatre façons de ranger la collection ; grp : l'artiste ou le label ouvert */
-const VIEWS=['have','artists','tracks','labels','shops'],NOSHOP='Sans vendeur';
+const VIEWS=['have','artists','tracks','labels','shops'],NOSHOP='Sans record shop';
 let by=pref.get('by','have');if(!VIEWS.includes(by))by='have';
 let grp=null,back={y:0,shown:60};
 const G=()=>['artists','labels','shops'].includes(tab)&&!grp,K=()=>tab==='tracks'?'tracks':G()?tab==='shops'?'shops':'groups':'have';
@@ -475,7 +475,7 @@ const shopOf=r=>r.shop||NOSHOP;
 const inGroup=(r,g)=>g.k==='shops'?keyOf(shopOf(r))===g.id:g.k==='labels'?labelsOf(r).some(l=>keyOf(l)===g.id):[r.artist,...r.tracks.map(t=>t.a)].some(a=>whoIn(a).some(n=>keyOf(n)===g.id));
 const SORT0=['artist','title','year','added','shop','price','value'];
 let tab=by,q='',F=pref.get('filters',{}),sorts={have:'artist',tracks:'tt',groups:'az',shops:'n',...pref.get('sorts',{})},view=pref.get('view','grid'),pick=null,shown=60,rows=[];if(!SORT0.includes(sorts.have))sorts.have='artist';if(F.more){F.more=F.more.filter(x=>!/joué/i.test(x));if(!F.more.length)delete F.more}
-const GROUPS={bpm:'BPM',style:'Style',kind:'Format',dec:'Décennie',acq:"Année d'acquisition",shop:'Vendeur',place:'Rangement',tag:'Tag',grade:'État du disque',more:'À retrouver'},SHOW={have:['style','kind','dec','acq','shop','place','tag','grade','more'],tracks:['bpm','style','kind','dec','place','tag']};
+const GROUPS={bpm:'BPM',style:'Style',kind:'Format',dec:'Décennie',acq:"Année d'acquisition",shop:'Record shop',place:'Rangement',tag:'Tag',grade:'État du disque',more:'À retrouver'},SHOW={have:['style','kind','dec','acq','shop','place','tag','grade','more'],tracks:['bpm','style','kind','dec','place','tag']};
 const NOPLACE='Non rangé';
 let dup={};
 const vals={
@@ -483,7 +483,7 @@ const vals={
   kind:r=>[kind(r)],dec:r=>[dec(r)],acq:r=>[acq(r).slice(0,4)||'Date inconnue'],shop:r=>r.shop?[r.shop]:[],place:r=>[r.place||NOPLACE],tag:r=>r.tags,grade:r=>[short(r.media)||'Non noté'],
   more:r=>[...(dup[same(r)]>1?['En double']:[]),...(r.rating>=4?['4 étoiles et plus']:[])]
 };
-const SORTS={groups:{az:'A à Z',n:'Nombre de disques'},shops:{n:'Nombre de disques',az:'A à Z'},have:{artist:'Artiste',title:'Titre',year:'Année',added:"Date d'acquisition",shop:'Vendeur',price:"Prix d'achat",value:'Valeur Discogs'},tracks:{tt:'Titre',ta:'Artiste',bpm:'BPM',disc:'Disque'}};
+const SORTS={groups:{az:'A à Z',n:'Nombre de disques'},shops:{n:'Nombre de disques',az:'A à Z'},have:{artist:'Artiste',title:'Titre',year:'Année',added:"Date d'acquisition",shop:'Record shop',price:"Prix d'achat",value:'Valeur Discogs'},tracks:{tt:'Titre',ta:'Artiste',bpm:'BPM',disc:'Disque'}};
 const LACK={year:r=>!r.year,added:r=>!acq(r),shop:r=>!r.shop,price:r=>!priceOf(r),value:r=>!worth(r)};
 const skey=s=>fold(s).replace(/^(the|les|le|la) (?=.)/,'').replace(/^l'/,'');
 const core=memo(r=>fold([r.artist,r.title,r.label,r.cat,r.cat.replace(/[\s-]/g,''),r.format,r.year||'',r.place,r.tags.join(' '),r.styles.join(' '),r.shop,r.notes].join(' ')));
@@ -524,7 +524,7 @@ const slab=p=>p>=50?'50 et plus':p>=30?'30 à 50':p>=20?'20 à 30':p>=10?'10 à 
 const head={artist:r=>letter(r.artist),title:r=>letter(r.title),label:r=>r.label?letter(r.label):'Sans label',year:dec,shop:r=>shopOf(r),price:r=>{const p=priceOf(r)?.n;return p==null?'Prix non renseigné':slab(p)},value:r=>{const p=worth(r)?.n;return p==null?'Valeur non connue':slab(p)},added:r=>acq(r)?new Date(+acq(r).slice(0,4),acq(r).slice(5,7)-1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):'Date inconnue',tt:(r,t)=>letter(t.t),ta:(r,t)=>letter(t.a||r.artist),bpm:(r,t)=>zone(t.b),disc:r=>letter(r.artist)};
 
 /* ---------- Écran ---------- */
-/* total payé chez un vendeur, par monnaie, et combien de disques sans prix */
+/* total payé chez un record shop, par monnaie, et combien de disques sans prix */
 const spent=L=>{const o={};let n=0;for(const [,r] of L){const p=priceOf(r);if(p){o[p.c]=(o[p.c]||0)+p.n;n++}}return n?' · '+Object.entries(o).map(([c,x])=>money(Math.round(x),c)).join(' + ')+(n<L.length?` (${n} prix sur ${L.length})`:''):''};
 const card=x=>{
   if(G()){const [k,n,L]=x;return `<button class="rec" data-g="${esc(k)}">${cover(L[0][1])}<b>${esc(n)}</b><i>${plural(L.length,'disque')}${tab==='shops'?spent(L):''}</i><span class="end">›</span></button>`}
@@ -569,7 +569,7 @@ const draw=()=>{
   if(grp&&![...recs.values()].some(r=>inGroup(r,grp)))grp=null;
   const S=tab==='stats',C=tab==='crates'||S,T=tab==='tracks',all=base(),none=!all.length;
   $('h1').textContent=pick?plural(pick.size,'choisi'):S?'Chiffres':C?'Crates':grp?grp.name:'Collection';$('h1').classList.toggle('sub',!!grp&&!pick);$('back').hidden=!grp||!!pick;$('back').setAttribute('aria-label',trail.length?'Retour à la fiche':'Retour');$('by').hidden=!!pick;
-  $('q').placeholder=G()?'Chercher un '+{labels:'label',artists:'artiste',shops:'vendeur'}[tab]:grp?'Chercher dans ces disques':'Artiste, morceau, label, réf.';
+  $('q').placeholder=G()?'Chercher un '+{labels:'label',artists:'artiste',shops:'record shop'}[tab]:grp?'Chercher dans ces disques':'Artiste, morceau, label, réf.';
   $('stick').hidden=C||!recs.size;$('more').hidden=C;$('dice').hidden=$('view').hidden=C||none||!!pick;$('bac').hidden=C||!recs.size||!!pick||!!grp&&tab==='shops';if(T||G())$('view').hidden=true;if(G())$('dice').hidden=true;
   $('more').innerHTML=pick?'OK':icon('more');$('more').setAttribute('aria-label',pick?'Terminer la sélection':"Plus d'options");
   $('view').innerHTML=icon(view==='grid'?'list':'grid');
@@ -580,16 +580,16 @@ const draw=()=>{
   notes();
   if(S)return stats();if(C)return crates();
   rows=G()?groups(query(all)):ordered(query(all));
-  const labels=G()?0:new Set(rows.flatMap(x=>labelsOf(x[1]).map(keyOf))).size,one={labels:'label',shops:'vendeur'}[tab]||'artiste',lost=tab==='shops'&&G()?rows.find(x=>x[1]===NOSHOP)?.[2].length||0:0,nb=rows.length-(lost?1:0);
+  const labels=G()?0:new Set(rows.flatMap(x=>labelsOf(x[1]).map(keyOf))).size,one={labels:'label',shops:'record shop'}[tab]||'artiste',lost=tab==='shops'&&G()?rows.find(x=>x[1]===NOSHOP)?.[2].length||0:0,nb=rows.length-(lost?1:0);
   const total=G()&&(q||active())?new Set(all.flatMap(([,r])=>tab==='labels'?labelsOf(r).map(keyOf):tab==='shops'?r.shop?[keyOf(r.shop)]:[]:whoIn(r.artist).map(keyOf))).size:0;
-  $('sum').textContent=none?'':G()?(total>nb?`${nb.toLocaleString('fr-FR')} sur ${plural(total,one)}`:plural(nb,one))+(lost?` · ${plural(lost,'disque')} sans vendeur`:''):rows.length<all.length?`${rows.length.toLocaleString('fr-FR')} sur ${plural(all.length,T?'morceau':'disque')}`:T?plural(all.length,'morceau')+` · ${all.filter(x=>x[2].b).length.toLocaleString('fr-FR')} avec BPM`:plural(all.length,'disque')+(labels&&!grp?' · '+plural(labels,'label'):'');
+  $('sum').textContent=none?'':G()?(total>nb?`${nb.toLocaleString('fr-FR')} sur ${plural(total,one)}`:plural(nb,one))+(lost?` · ${plural(lost,'disque')} sans record shop`:''):rows.length<all.length?`${rows.length.toLocaleString('fr-FR')} sur ${plural(all.length,T?'morceau':'disque')}`:T?plural(all.length,'morceau')+` · ${all.filter(x=>x[2].b).length.toLocaleString('fr-FR')} avec BPM`:plural(all.length,'disque')+(labels&&!grp?' · '+plural(labels,'label'):'');
   $('body').className=pick?'pick':'';
   if(none){
     if(state==='load')$('body').innerHTML='<div class="empty"><p>Chargement de la collection…</p></div>';
     else $('body').innerHTML=T&&recs.size?`<div class="empty">${STACK}<h2>Pas encore de morceaux</h2><p>${lacking().length?'Les titres et les styles viennent de Discogs. Le BPM, lui, se mesure ici morceau par morceau.':'Ouvre un disque pour ajouter ses morceaux.'}</p>${lacking().length?'<button class="big pri" data-do="fetch">Récupérer les morceaux</button>':''}</div>`
       :`<div class="empty">${STACK}<h2>Ta collection commence ici</h2><p>Importe ta collection Discogs en une fois, ou ajoute tes disques à la main.</p>${web?'<button class="big pri" data-do="rest">Restaurer ma sauvegarde</button><button class="big" data-do="acct">Relier mon compte Discogs</button>':''}<button class="big${web?'':' pri'}" data-do="how">Importer ${web?'un export':'depuis'} Discogs</button><button class="big" data-do="add">Ajouter un disque</button>${demo?'':'<button class="big" data-do="demo">Essayer avec des exemples</button>'}</div>`;
   }else if(tab==='shops'&&G()&&![...recs.values()].some(r=>r.shop)){
-    $('sum').textContent='';$('body').innerHTML=`<div class="empty"><h2>Pas encore de vendeurs</h2><p>Importe le fichier de tes achats, ou ouvre un disque et remplis « Vendeur ».</p><button class="big pri" data-do="buys">Importer mes achats</button></div>`;
+    $('sum').textContent='';$('body').innerHTML=`<div class="empty"><h2>Pas encore de record shops</h2><p>Importe le fichier de tes achats, ou ouvre un disque et remplis « Record shop ».</p><button class="big pri" data-do="buys">Importer mes achats</button></div>`;
   }else if(!rows.length&&G()){
     $('body').innerHTML=`<div class="empty"><h2>${active()?'Rien avec ces filtres':`Aucun ${one} trouvé`}</h2><p>${q?`Rien ne correspond à « ${esc(q)} ».`:''}</p>${active()?'<button class="big" data-do="clear">Effacer les filtres</button>':''}${q?'<button class="big" data-do="all">Chercher dans les disques</button>':''}</div>`;
   }else if(!rows.length){
@@ -623,8 +623,8 @@ const stats=()=>{
     +`<h2 class="sec">Acquisitions</h2>`+tiles([tile(f(R.filter(r=>acq(r).slice(0,4)===y).length),'en '+y),tile(f(R.filter(r=>acq(r).slice(0,7)===now.slice(0,7)).length),'ce mois-ci')])
     +bars('Par année',years,'acq')
     +total()+`<h2 class="sec">Achats</h2>`+(paid.length?tiles([tile(sum(all),'dépensés au total'),tile(money(Math.round(all[main]/cnt[main]*100)/100,main),'prix moyen')])+`<p class="dim cap">${paid.length<n?`Calculé sur ${plural(paid.length,'disque')} : ${f(n-paid.length)} sur ${f(n)} n'ont pas de prix.`:'Tous tes disques ont un prix.'}</p>${dear?`<div class="tb"><button data-open="${esc(dear[0])}"><span>Le plus cher</span><span>${esc(dear[1].title)}, ${esc(dear[1].price)}</span></button></div>`:''}`:`<p class="dim cap">Aucun prix d'achat enregistré. Ouvre un disque puis touche « Prix d'achat » pour commencer.</p>`)
-    +bars('Vendeurs',top(one(r=>[r.shop]),5),'shops',x=>f(x.n)+(Object.keys(x.s).length?`<small>${sum(x.s)}</small>`:''))
-    +(noShop&&noShop<n?`<p class="dim cap">${plural(noShop,'disque')} sans vendeur.</p>`:'')
+    +bars('Record shops',top(one(r=>[r.shop]),5),'shops',x=>f(x.n)+(Object.keys(x.s).length?`<small>${sum(x.s)}</small>`:''))
+    +(noShop&&noShop<n?`<p class="dim cap">${plural(noShop,'disque')} sans record shop.</p>`:'')
     +bars('Styles',top(one(r=>vals.style(r)),5),'style')+bars('Labels',top(one(labelsOf),5),'labels')+bars('Artistes',top(one(r=>crew(r,P).filter(n=>!names.test(n))).filter(x=>x.n>1),5),'artists')
     +bars('Décennies',one(r=>[dec(r)]).sort((a,b)=>coll.compare(a.v,b.v)),'dec')+bars('Formats',top(one(r=>[kind(r)]),5),'kind')
     +(tr.length?`<h2 class="sec">BPM</h2>`+tiles([tile(f(bpm),bpm>1?'morceaux avec BPM':'morceau avec BPM'),tile(f(tr.length-bpm),'encore sans BPM')]):'');
@@ -686,7 +686,7 @@ const sheet=()=>{
   ${r.tracks.length?'<button class="big" data-a="face">Mesurer les pistes au micro</button><button class="big" data-a="bpms">Saisir les BPM du disque</button>':''}
   <button class="big" data-a="newt">Ajouter un morceau</button>
   <div class="tb"><button data-a="styles"><span>Styles</span><span>${esc(r.styles.join(', '))||'Ajouter'}</span></button><button data-a="bin"><span>Bac</span><span>${(b=>esc(b.n)+(b.off?' (masqué)':''))(cfg.find(b=>b.id===binOf(r)))}</span></button><button data-a="place"><span>Rangement</span><span>${esc(r.place)||'Choisir'}</span></button><button data-a="list"><span>Crates</span><span>${esc(inLists(cur))||'Ajouter le disque'}</span></button><button data-a="tags"><span>Tags</span><span>${esc(r.tags.join(', '))||'Ajouter'}</span></button></div>
-  <div class="tb"><button data-a="buy"><span>Acheté le</span><span>${day(r.bought)||'Ajouter'}</span></button><button data-a="${r.shop?'shop':'buy'}" data-n="${esc(r.shop)}"><span>Vendeur</span><span>${esc(r.shop)||'Ajouter'}</span></button><button data-a="buy"><span>Prix d'achat</span><span>${esc(r.price)||'Ajouter'}</span></button>${row('Ajouté à la collection',day(r.added))}</div>
+  <div class="tb"><button data-a="buy"><span>Acheté le</span><span>${day(r.bought)||'Ajouter'}</span></button><button data-a="${r.shop?'shop':'buy'}" data-n="${esc(r.shop)}"><span>Record shop</span><span>${esc(r.shop)||'Ajouter'}</span></button><button data-a="buy"><span>Prix d'achat</span><span>${esc(r.price)||'Ajouter'}</span></button>${row('Ajouté à la collection',day(r.added))}</div>
   ${discVal(r)}
   <div class="tb">${labelsOf(r).map(l=>`<button data-a="label" data-n="${esc(l)}"><span>Label</span><span>${esc(l)}</span></button>`).join('')}${row('Référence',r.cat)}${row('Année',r.year)}${row('Pays',r.country)}${row('Format',r.format)}${row('Disque',r.media)}${row('Pochette',r.sleeve)}${row('Notes',r.notes)}</div>
   ${/^\d+$/.test(r.rid)?`<div class="tb"><a href="https://www.discogs.com/release/${r.rid}" target="_blank" rel="noopener">${web?'Data provided by Discogs.':'Voir sur Discogs'}</a></div>`:''}
@@ -906,7 +906,7 @@ const form=(id,o={},ph=null)=>{
   ${f('artist','Artiste')}${f('title','Titre')}<p class="err" id="fErr" role="alert" hidden>Indique au moins un artiste ou un titre.</p>
   ${f('label','Label','list="lLabels"')}<div class="two">${f('cat','Référence')}${f('year','Année','inputmode="numeric" maxlength="4"')}</div>
   ${f('format','Format','list="lFormats" placeholder="LP, 12&quot;, 7&quot;…"')}<div class="two">${g('media','État du disque')}${g('sleeve','État de la pochette')}</div>
-  <div class="two">${f('bought','Acheté le','type="date"')}${f('price',"Prix d'achat",'placeholder="12,50 €" maxlength="20"')}</div>${f('shop','Vendeur','list="lShops" maxlength="80"')}
+  <div class="two">${f('bought','Acheté le','type="date"')}${f('price',"Prix d'achat",'placeholder="12,50 €" maxlength="20"')}</div>${f('shop','Record shop','list="lShops" maxlength="80"')}
   ${f('place','Rangement','list="lPlaces"')}
   <label><span>Tags, séparés par des virgules</span><input id="f-tags" name="tags" value="${esc(r.tags.join(', '))}" autocomplete="off"></label>
   <label><span>Notes</span><textarea id="f-notes" name="notes">${esc(r.notes)}</textarea></label>
@@ -937,7 +937,7 @@ const filters=()=>{
     const v=Object.keys(n).sort((a,b)=>k==='grade'?(GRADES.findIndex(g=>short(g)===a)+99)%99-(GRADES.findIndex(g=>short(g)===b)+99)%99:k==='bpm'?zi(a)-zi(b):['kind','tag','style'].includes(k)?n[b]-n[a]:coll.compare(a,b));
     return v.length?`<h3>${l}</h3><div class="opts">${v.map(x=>`<button class="chip" data-k="${k}" data-v="${esc(x)}" aria-pressed="${!!F[k]?.includes(x)}"><span>${esc(x)}</span><small>${n[x]}</small></button>`).join('')}</div>`:''}).join('');
   const c=G()?groups(query(all)).filter(x=>x[1]!==NOSHOP).length:query(all).length;
-  d.innerHTML=`<div class="hd"><button data-do="clear"${active()?'':' hidden'}>Effacer</button>${active()?'':'<span></span>'}<h2>Trier et filtrer</h2><button data-close>OK</button></div>${grp?.k==='labels'?'':`<h3>Trier par</h3><div class="opts">${Object.entries(SORTS[K()]).filter(([k])=>k!=='value'||hasVals()).map(([k,l])=>`<button class="chip" data-s="${k}" aria-pressed="${sorts[K()]===k}">${k==='value'&&noSell()?'Prix en vente':l}${K()==='have'&&sorts.have===k?`<small aria-label="${sorts.rev?'ordre inversé':'ordre normal'}">${sorts.rev?'↑':'↓'}</small>`:''}</button>`).join('')}</div>${K()==='have'?'<p class="dim" style="font-size:15px;margin:-10px 0 16px">Touche le tri choisi une seconde fois pour inverser l\'ordre.</p>':''}`}${K()==='have'&&sorts.have==='value'?`<p class="dim" style="font-size:15px;margin:-6px 0 16px">${noSell()?'Prix le plus bas demandé sur Discogs.':"Prix suggéré par Discogs selon l'état du disque."}</p>`:''}${sect}<div class="foot"><button class="big pri" data-close>${c?`Voir ${plural(c,tab==='tracks'?'morceau':G()?({labels:'label',shops:'vendeur'}[tab]||'artiste'):'disque')}`:'Aucun résultat'}</button></div>`;
+  d.innerHTML=`<div class="hd"><button data-do="clear"${active()?'':' hidden'}>Effacer</button>${active()?'':'<span></span>'}<h2>Trier et filtrer</h2><button data-close>OK</button></div>${grp?.k==='labels'?'':`<h3>Trier par</h3><div class="opts">${Object.entries(SORTS[K()]).filter(([k])=>k!=='value'||hasVals()).map(([k,l])=>`<button class="chip" data-s="${k}" aria-pressed="${sorts[K()]===k}">${k==='value'&&noSell()?'Prix en vente':l}${K()==='have'&&sorts.have===k?`<small aria-label="${sorts.rev?'ordre inversé':'ordre normal'}">${sorts.rev?'↑':'↓'}</small>`:''}</button>`).join('')}</div>${K()==='have'?'<p class="dim" style="font-size:15px;margin:-10px 0 16px">Touche le tri choisi une seconde fois pour inverser l\'ordre.</p>':''}`}${K()==='have'&&sorts.have==='value'?`<p class="dim" style="font-size:15px;margin:-6px 0 16px">${noSell()?'Prix le plus bas demandé sur Discogs.':"Prix suggéré par Discogs selon l'état du disque."}</p>`:''}${sect}<div class="foot"><button class="big pri" data-close>${c?`Voir ${plural(c,tab==='tracks'?'morceau':G()?({labels:'label',shops:'record shop'}[tab]||'artiste'):'disque')}`:'Aucun résultat'}</button></div>`;
   d.scrollTop=top;
 };
 const setF=(k,v)=>{const a=F[k]||[];F={...F,[k]:a.includes(v)?a.filter(x=>x!==v):[...a,v]};pref.set('filters',F);shown=60;render()};
