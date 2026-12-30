@@ -179,7 +179,7 @@ dialog[open]{animation:up .25s cubic-bezier(.2,.8,.2,1)}
 #dCov{display:block;width:100%}
 .cov .sm{display:none}.list .cov .sm,.res .cov .sm{display:block}.list .cov .lg,.res .cov .lg{display:none}
 .cov img.w{opacity:0}.cov img.w.on{opacity:1}
-.logo img{background:#fff;object-fit:contain;padding:4%}
+.logo img{background:#fff;object-fit:contain;padding:4%}.logo img.my{padding:0}
 .cov.mini{background:none;width:30px;border-radius:7px;flex:none}.tb .lgv{display:inline-flex;align-items:center;justify-content:flex-end;gap:10px;min-width:0}.tb .lgv span:first-child{color:inherit;flex:0 1 auto;text-align:right}
 #logo{display:flex;align-items:center;gap:14px;margin:10px 0 12px}#logo[hidden]{display:none}#logo .cov{width:72px;border-radius:14px;flex:none}#logo button{color:var(--link);min-height:44px;font-size:16px;text-align:left}
 #dCov .cov{border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55)}
@@ -368,7 +368,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='30 déc. 2026, 5';
+const web=!self.claude?.use,VER='30 déc. 2026, 6';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
@@ -460,7 +460,7 @@ const LK=(k,n)=>k+':'+keyOf(n),myLogos=()=>pref.get('logos',{}),logoId=(k,n)=>we
 const mono=n=>{const c=n===NOSHOP?['#2a2927','#cbc4b5']:COL[hash(fold(n))%COL.length],w=(seller(n)||n.split(',')[0]).split(/[\s._/&'’+-]+/).filter(Boolean),t=n===NOSHOP?'?':w.length>1?w.map(x=>[...x][0]).join('').slice(0,3):w[0]?.length<5?w[0]:[...(w[0]||'?')].slice(0,2).join('');return`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h100v100H0z" fill="${c[1]}"/><text x="50" y="50" dy=".36em" text-anchor="middle" font-size="${t.length>3?28:36}" font-weight="700" fill="#141414">${esc(t.toUpperCase())}</text></svg>`};
 const logo=(k,n,r,mini)=>{const id=logoId(k,n),far=!id&&web&&!demo&&n!==NOSHOP&&(k==='labels'?!/^not on label/i.test(n):!!seller(n));
   if(mini&&!id&&!far)return'';
-  return`<span class="cov${id||far?' logo':''}${mini?' mini':''}">${mini?'':k==='labels'&&r?sleeve(r):mono(n)}${id?`<img alt="" data-p="${esc(id)}" hidden>`:far?`<img alt="" class="w" data-l="${k}" data-n="${esc(n)}"${k==='labels'&&r&&!mini&&/^\d+$/.test(r.rid)?` data-r="${r.rid}"`:''}>`:''}</span>`};
+  return`<span class="cov${id||far?' logo':''}${mini?' mini':''}">${mini?'':k==='labels'&&r?sleeve(r):mono(n)}${id?`<img alt="" class="my" data-p="${esc(id)}" hidden>`:far?`<img alt="" class="w" data-l="${k}" data-n="${esc(n)}"${k==='labels'&&r&&!mini&&/^\d+$/.test(r.rid)?` data-r="${r.rid}"`:''}>`:''}</span>`};
 const hydrate=el=>{if(web)hydrateWeb(el);el.querySelectorAll('img[data-p]').forEach(async i=>{const p=i.dataset.p;i.removeAttribute('data-p');i.onload=()=>i.hidden=false;try{i.src=await be.photo(p)}catch{}})};
 
 /* ---------- Recherche, filtres, tri ---------- */
@@ -731,7 +731,10 @@ const loadImg=async f=>{const url=URL.createObjectURL(f),im=new Image();im.src=u
 const jpeg=(im,max,square)=>{const w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h),k=Math.min(1,max/(square?s:Math.max(w,h))),c=document.createElement('canvas');c.width=Math.round((square?s:w)*k);c.height=Math.round((square?s:h)*k);
   square?c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,c.width,c.height):c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.82))};
 /* logo choisi à la main, ou reçu d'un fichier {type:'logos',items:[{k,name,img}]} */
-const squareLogo=im=>{const c=document.createElement('canvas'),x=c.getContext('2d'),w=im.naturalWidth||240,h=im.naturalHeight||240,k=240/Math.max(w,h);c.width=c.height=240;x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,(240-w*k)/2,(240-h*k)/2,w*k,h*k);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.88))};
+const squareLogo=im=>{const c=document.createElement('canvas'),x=c.getContext('2d'),w=im.naturalWidth||240,h=im.naturalHeight||240,k=240/Math.max(w,h);c.width=c.height=240;x.drawImage(im,(240-w*k)/2,(240-h*k)/2,w*k,h*k);
+  // fond noir sous un logo clair détouré, blanc sinon
+  const d=x.getImageData(Math.floor((240-w*k)/2),Math.floor((240-h*k)/2),Math.ceil(w*k),Math.ceil(h*k)).data;let n=0,l=0,t=0;for(let i=0;i<d.length;i+=4)d[i+3]>128?(n++,l+=d[i]+d[i+1]+d[i+2]):t++;
+  x.globalCompositeOperation='destination-over';x.fillStyle=t>n*.05&&l/n>600?'#111':'#fff';x.fillRect(0,0,240,240);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(0),'image/jpeg',.88))};
 const putLogo=async(key,b)=>{const id=b?await be.addPhoto(b):'',m={...myLogos()},old=m[key];if(id)m[key]=id;else delete m[key];pref.set('logos',m);if((pref.get('logos',{})[key]||'')!==id){if(id)be.delPhoto(id);throw 0}if(old)be.delPhoto(old)};
 const okImg=x=>typeof x==='string'&&x.length<4e5&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(x),toBlob=async u=>(await fetch(u)).blob();
 const packLogos=async()=>{const o={};for(const [k,id] of Object.entries(myLogos()))try{const b=await toBlob(await be.photo(id));o[k]=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)})}catch{}return o};
