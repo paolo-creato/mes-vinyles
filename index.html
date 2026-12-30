@@ -47,7 +47,7 @@ html{overflow-anchor:none}
 #notes{position:relative;z-index:3}
 #by{display:grid;grid-template-columns:repeat(5,auto);gap:0;padding:2px;margin-bottom:8px;border-radius:12px;background:var(--cell)}
 #by[hidden]{display:none}
-#by button{min-height:44px;padding:0 2px;border-radius:10px;font-size:clamp(11.5px,3.7vw,15px);font-weight:500;text-align:center;white-space:nowrap}
+#by button{min-height:44px;padding:0 2px;border-radius:10px;font-size:clamp(10.5px,3.2vw,14px);font-weight:500;text-align:center;white-space:nowrap}
 #by [aria-pressed=true]{background:var(--blue);font-weight:600}
 #back{margin-left:-12px;flex:none}
 h1.sub{font-size:22px;line-height:1.2;overflow-wrap:anywhere}
@@ -364,7 +364,7 @@ const recs=new Map(),lists=new Map();
 const isList=id=>id.startsWith('c~'),mkList=o=>({name:o.name||'Crate',note:o.note||'',date:o.date||'',at:o.at||'',items:(o.items||[]).map(x=>({r:x.r||'',k:x.k||'',n:x.n||''}))});
 const setIn=(id,o)=>isList(id)?(o?lists.set(id,mkList(o)):lists.delete(id)):(o?recs.set(id,make(o)):recs.delete(id));
 /* web : app hébergée hors de Claude, qui parle à Discogs elle-même */
-const web=!self.claude?.use,VER='30 déc. 2026, 2';
+const web=!self.claude?.use,VER='30 déc. 2026, 3';
 let demo=false,state='load',saveErr='',be=null;
 const cloud=()=>{
   const N=64,shard=id=>'s'+hash(id)%N,docs={},pend={},fly={},busy={},there=new Set;
